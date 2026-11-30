@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 import { About } from "@/components/public/About";
 import { Contact } from "@/components/public/Contact";
 import { Footer } from "@/components/public/Footer";
@@ -9,6 +11,8 @@ import { Projects } from "@/components/public/Projects";
 import { getPublicData } from "@/lib/data";
 
 export default async function HomePage() {
+  // Jangan query database saat build — hosting mungkin belum punya DB/env saat deploy.
+  await connection();
   const { company, products, projects, gallery, settings } = await getPublicData();
 
   return (
