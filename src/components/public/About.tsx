@@ -6,7 +6,7 @@ export function About({ company, workingArea }: { company: Company; workingArea:
   const missions = Array.isArray(company.mission) ? company.mission : [];
 
   const legal = [
-    ["Nama Perusahaan", company.name, false],
+    ["Perusahaan", company.name, false],
     ["Bidang Usaha", company.business_field, false],
     ["NIB", company.nib, true],
     ["NPWP", company.npwp, true],
@@ -17,23 +17,38 @@ export function About({ company, workingArea }: { company: Company; workingArea:
   return (
     <section id="tentang" className="section-pad border-b border-slate-200 bg-white">
       <div className="container-site">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-14">
-          <div className="md:col-span-5">
-            <span className="eyebrow"><span className="h-px w-8 bg-amber" />01 — Profil Perusahaan</span>
-            <h2 className="heading-section mt-5 uppercase">Mitra Fabrikasi &amp; Konstruksi Industri Beton.</h2>
+        <div className="max-w-3xl">
+          <span className="eyebrow">
+            <span className="h-px w-8 bg-amber" />01 — Profil Perusahaan
+          </span>
+          <h2 className="heading-section mt-4 uppercase">
+            Mitra Fabrikasi &amp; Konstruksi Industri Beton.
+          </h2>
+        </div>
 
-            <div className="mt-10 border border-slate-200">
-              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">
-                  Data Legalitas
+        <div className="mt-10 grid items-start gap-10 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-5">
+            <div className="border border-slate-300 bg-slate-50/50">
+              <div className="flex items-center justify-between border-b border-slate-300 bg-slate-100/80 px-4 py-2.5">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-navy">
+                  Data Legalitas Perusahaan
                 </p>
-                <span className="font-mono text-[10px] text-slate-400">01/01</span>
+                <span className="font-mono text-[10px] text-slate-400">MIKON</span>
               </div>
-              <dl className="divide-y divide-slate-200">
+              <dl className="divide-y divide-slate-200 bg-white">
                 {legal.map(([label, value, mono]) => (
-                  <div key={label} className="grid grid-cols-[1fr_auto] gap-4 px-4 py-3">
-                    <dt className="text-xs text-slate-500">{label}</dt>
-                    <dd className={`max-w-[60%] text-right text-xs font-semibold text-navy ${mono ? "font-mono" : ""}`}>
+                  <div
+                    key={label}
+                    className="grid grid-cols-[106px_1fr] items-baseline gap-3 px-4 py-3"
+                  >
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                      {label}
+                    </dt>
+                    <dd
+                      className={`min-w-0 text-right text-xs font-semibold leading-5 text-navy ${
+                        mono ? "font-mono tabular-nums" : ""
+                      }`}
+                    >
                       {value || "-"}
                     </dd>
                   </div>
@@ -42,8 +57,8 @@ export function About({ company, workingArea }: { company: Company; workingArea:
             </div>
           </div>
 
-          <div className="space-y-10 md:col-span-7">
-            <p className="max-w-2xl text-base leading-8 text-slate-700">{company.about}</p>
+          <div className="space-y-8 md:col-span-7">
+            <p className="text-[15px] leading-8 text-slate-700">{company.about}</p>
 
             <div className="border-l-2 border-amber pl-5">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
@@ -55,12 +70,12 @@ export function About({ company, workingArea }: { company: Company; workingArea:
             </div>
 
             <div>
-              <p className="border-b border-slate-300 pb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+              <p className="border-b-2 border-navy pb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-navy">
                 Misi — {String(missions.length).padStart(2, "0")} Poin
               </p>
               <div className="divide-y divide-slate-200">
                 {missions.map((item, index) => (
-                  <div key={index} className="grid grid-cols-[32px_1fr] gap-3 py-3.5">
+                  <div key={index} className="grid grid-cols-[32px_1fr] gap-3 py-3">
                     <span className="font-mono text-xs font-semibold text-amber-dark">
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -73,7 +88,7 @@ export function About({ company, workingArea }: { company: Company; workingArea:
         </div>
 
         {cities.length > 0 && (
-          <div className="mt-14 border-t border-navy pt-6">
+          <div className="mt-14 border-t-2 border-navy pt-6">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
