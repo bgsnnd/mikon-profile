@@ -1,36 +1,87 @@
-# MIKON Company Profile
+# MIKON — Company Profile
 
-Company profile website for **CV. Srity Mitra Konstruksi** built with Next.js 16 and MySQL/MariaDB.
+Website company profile **CV. Srity Mitra Konstruksi (MIKON)** dengan portal admin di `/admin`.
 
-## Features
+## Stack
 
-- Public company profile: about, vision & mission, products, project experience, photo gallery, contact form.
-- Admin portal at `/admin` with login, dashboard, editable company profile, product/project/gallery CRUD, contact inbox, and password change.
-- All public content lives in MySQL. Admin changes revalidate the cached public page immediately.
-- Image upload endpoint stores files under `public/uploads/YYYY-MM/` (max 5 MB, JPG/PNG/WEBP).
+- Next.js 16 (App Router) + React 19 + Tailwind CSS v4
+- MySQL / MariaDB via `mysql2` (tanpa ORM)
+- Autentikasi admin: bcryptjs + cookie session HMAC (`httpOnly`)
+- Upload gambar: `/api/upload` → `public/uploads/YYYY-MM/`
 
-## Local development
+## Menjalankan lokal
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill DB credentials and secrets
-npm run db:seed              # creates schema + initial content + admin user
-npm run dev
+cp .env.example .env.local
+# isi .env.local sesuai database lokal
+npm run db:seed       # sekali saja: buat tabel + data awal + admin
+npm run dev           # http://localhost:3000
 ```
 
-Default admin (from seeder): `admin@mikon.co.id` / `admin123`.
-Change it immediately in `/admin/account` and set `ADMIN_SESSION_SECRET` before going live.
+Build produksi:
 
-## Database
+```bash
+npm run build
+npm run start
+```
 
-`src/lib/schema.sql` contains the MySQL schema. `npm run db:seed` is idempotent: it creates missing
-tables and fills empty tables with content from the 2026 company profile PDF. It will not overwrite
-existing company data or admin passwords.
+## Environment variables
 
-## Deployment (cPanel / Hostinger / Jagoan Hosting)
+| Variable | Contoh | Catatan |
+|---|---|---|
+| `DB_HOST` | `127.0.0.1` | Di shared hosting biasanya `localhost` |
+| `DB_PORT` | `3306` | |
+| `DB_USER` | `root` | User database hosting (sering ada prefix akun) |
+| `DB_PASSWORD` | `1234` | Password database |
+| `DB_NAME` | `mikon_profile` | Nama database hosting |
+| `ADMIN_SESSION_SECRET` | random ≥32 karakter | Wajib diganti di produksi |
+| `ADMIN_EMAIL` | `admin@mikon.co.id` | Dipakai seeder |
+| `ADMIN_PASSWORD` | `admin123` | Dipakai seeder; ganti setelah login di `/admin/account` |
 
-1. Create a MySQL database and user in hosting panel; import `src/lib/schema.sql` (or run seeder locally against the remote DB).
-2. Set environment variables: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `ADMIN_SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
-3. `npm run build` locally, then upload the project (excluding `node_modules`, `.next/cache`) and run `npm install --omit=dev && npm run build` on the hosting Node.js setup.
-4. Start with `npm run start` using the hosting panel's Node.js app manager (or a process manager such as PM2 on VPS). Point the domain to the assigned port via the panel.
-5. Uploaded images persist in `public/uploads/`. On platforms with ephemeral storage, use object storage instead.
+`.env.local` **tidak** ikut ke Git / ZIP. Isi lewat panel hosting (Hostinger: *Website → Advanced → Environment Variables*; cPanel: *Node.js Selector → Environment Variables*).
+
+## Deploy ke Hostinger / cPanel (Node.js)
+
+1. Buat database MySQL + user, lalu berikan *All Privileges*.
+2. Upload source (ZIP atau Git), lalu isi environment variables di panel.
+3. Di menu Node.js:
+   - **Node version**: 20.x / 22.x
+   - **Install command**: `npm install`
+   - **Build command**: `npm run build`
+   - **Start command**: `npm run start`
+   - **Application root**: folder hasil extract
+4. Akses SSH ke folder aplikasi, jalankan **sekali**:
+
+```bash
+npm run db:seed
+```
+
+> `npm run db:seed` akan membuat tabel dan mengisi data awal. Jangan dijalankan ulang setelah ada data produksi.
+
+## Akun admin bawaan
+
+- URL: `/admin/login`
+- Email: `admin@mikon.co.id`
+- Password: `admin123`
+
+Segera ganti password via `/admin/account` setelah login pertama.
+
+## Struktur penting
+
+```
+src/app/page.tsx              Halaman publik (home)
+src/app/admin/(panel)/        Halaman admin terlindungi
+src/app/actions.ts            Server actions (auth + CRUD)
+src/app/api/upload/route.ts   Endpoint upload gambar
+src/lib/db.ts                 Koneksi pool MySQL
+src/lib/schema.sql            Schema database
+scripts/seed.ts               Seeder data awal
+scripts/build-map.mjs         Generator path SVG peta Indonesia
+public/uploads/               Foto dokumentasi & hasil upload admin
+```
+
+## Catatan
+
+- `npm audit` melaporkan beberapa vulnerabilitas transitif dari dependency build. Tidak memblokir build; jalankan `npm audit fix` bila perlu.
+- `next-env.d.ts` bisa berubah otomatis antara path `.next/types/...` (build) dan `.next/dev/types/...` (dev). Normal; tidak perlu di-commit ulang.
