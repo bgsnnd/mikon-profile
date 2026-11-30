@@ -5,13 +5,10 @@ export function About({ company, workingArea }: { company: Company; workingArea:
   const cities = workingArea.split(",").map((city) => city.trim()).filter(Boolean);
   const missions = Array.isArray(company.mission) ? company.mission : [];
 
-  const legal = [
-    ["Perusahaan", company.name, false],
-    ["Bidang Usaha", company.business_field, false],
-    ["NIB", company.nib, true],
-    ["NPWP", company.npwp, true],
-    ["Akte Notaris", company.notary, false],
-    ["Email Resmi", company.email, false],
+  const highlights = [
+    ["Layanan Utama", "Fabrikasi, Instalasi & Commissioning"],
+    ["Sektor Industri", "Readymix, Precast & Infrastruktur"],
+    ["Basis Workshop", "Gondang, Mojokerto"],
   ] as const;
 
   return (
@@ -28,72 +25,24 @@ export function About({ company, workingArea }: { company: Company; workingArea:
 
         <div className="mt-10 grid items-start gap-10 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-5">
-            <div className="border border-slate-300 bg-slate-50/50">
-              <div className="flex items-center justify-between border-b border-slate-300 bg-slate-100/80 px-4 py-2.5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-navy">
-                  Data Legalitas Perusahaan
-                </p>
-                <span className="font-mono text-[10px] text-slate-400">MIKON</span>
-              </div>
-              <dl className="divide-y divide-slate-200 bg-white">
-                {legal.map(([label, value, mono]) => (
-                  <div
-                    key={label}
-                    className="grid grid-cols-[106px_1fr] items-baseline gap-3 px-4 py-3"
-                  >
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                      {label}
-                    </dt>
-                    <dd
-                      className={`min-w-0 text-right text-xs font-semibold leading-5 text-navy ${
-                        mono ? "font-mono tabular-nums" : ""
-                      }`}
-                    >
-                      {value || "-"}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-
-          <div className="md:col-span-7">
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
               Profil Singkat
             </p>
-            <p className="mt-3 text-[15px] leading-8 text-slate-700">{company.about}</p>
+            <p className="mt-4 text-[15px] leading-8 text-slate-700">{company.about}</p>
 
-            <div className="mt-7 grid border border-slate-200 bg-slate-50/70 sm:grid-cols-3 sm:divide-x sm:divide-slate-200">
-              <div className="border-b border-slate-200 px-4 py-3 sm:border-b-0">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                  Layanan Utama
-                </p>
-                <p className="mt-1 text-xs font-semibold text-navy">
-                  Fabrikasi, Instalasi &amp; Commissioning
-                </p>
-              </div>
-              <div className="border-b border-slate-200 px-4 py-3 sm:border-b-0">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                  Sektor Industri
-                </p>
-                <p className="mt-1 text-xs font-semibold text-navy">
-                  Readymix, Precast &amp; Infrastruktur
-                </p>
-              </div>
-              <div className="px-4 py-3">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                  Basis Workshop
-                </p>
-                <p className="mt-1 text-xs font-semibold text-navy">
-                  Gondang, Mojokerto
-                </p>
-              </div>
+            <div className="mt-8 grid gap-5 border-t border-slate-200 pt-6 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
+              {highlights.map(([label, value]) => (
+                <div key={label}>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    {label}
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold leading-5 text-navy">{value}</p>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
 
-        <div className="mt-12 grid items-start gap-10 bg-slate-50 p-7 sm:p-10 md:grid-cols-12 md:gap-12">
-          <div className="md:col-span-5">
+          <div className="bg-slate-50 p-7 sm:p-10 md:col-span-7">
             <div className="flex items-center gap-2.5">
               <span className="h-[2px] w-6 bg-amber" />
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
@@ -103,15 +52,15 @@ export function About({ company, workingArea }: { company: Company; workingArea:
             <p className="mt-4 font-heading text-xl font-semibold leading-snug text-navy sm:text-2xl">
               {company.vision}
             </p>
-          </div>
 
-          <div className="md:col-span-7">
+            <div className="my-8 h-px bg-slate-200" />
+
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
               Misi — {String(missions.length).padStart(2, "0")} Poin
             </p>
-            <div className="mt-4 space-y-3.5">
+            <div className="mt-5 space-y-4">
               {missions.map((item, index) => (
-                <div key={index} className="grid grid-cols-[28px_1fr] gap-3">
+                <div key={index} className="grid grid-cols-[30px_1fr] gap-3">
                   <span className="font-mono text-xs font-semibold text-amber-dark">
                     {String(index + 1).padStart(2, "0")}
                   </span>
