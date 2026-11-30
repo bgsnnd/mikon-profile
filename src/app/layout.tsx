@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 const plexSans = IBM_Plex_Sans({
   variable: "--font-body",
@@ -24,6 +25,8 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
   title: {
     default: "CV. Srity Mitra Konstruksi | Batching Plant Contractor & Supplier",
     template: "%s | MIKON",
