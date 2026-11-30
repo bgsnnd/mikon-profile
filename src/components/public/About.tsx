@@ -92,23 +92,26 @@ export function About({ company, workingArea }: { company: Company; workingArea:
           </div>
         </div>
 
-        <div className="mt-12 grid gap-10 border-t-2 border-navy pt-8 md:grid-cols-2 md:gap-14">
-          <div className="border-l-2 border-amber pl-5">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
-              Visi
-            </p>
-            <p className="mt-3 font-heading text-xl font-semibold leading-snug text-navy sm:text-2xl">
+        <div className="mt-12 grid items-start gap-10 bg-slate-50 p-7 sm:p-10 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-2.5">
+              <span className="h-[2px] w-6 bg-amber" />
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
+                Visi
+              </p>
+            </div>
+            <p className="mt-4 font-heading text-xl font-semibold leading-snug text-navy sm:text-2xl">
               {company.vision}
             </p>
           </div>
 
-          <div className="md:border-l md:border-slate-200 md:pl-10">
-            <p className="border-b-2 border-navy pb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-navy">
+          <div className="md:col-span-7">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
               Misi — {String(missions.length).padStart(2, "0")} Poin
             </p>
-            <div className="divide-y divide-slate-200">
+            <div className="mt-4 space-y-3.5">
               {missions.map((item, index) => (
-                <div key={index} className="grid grid-cols-[32px_1fr] gap-3 py-3">
+                <div key={index} className="grid grid-cols-[28px_1fr] gap-3">
                   <span className="font-mono text-xs font-semibold text-amber-dark">
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -120,7 +123,7 @@ export function About({ company, workingArea }: { company: Company; workingArea:
         </div>
 
         {cities.length > 0 && (
-          <div className="mt-14 border-t border-slate-300 pt-6">
+          <div className="mt-14 pt-2">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
