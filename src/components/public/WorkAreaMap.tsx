@@ -5,23 +5,25 @@ import { motion, useReducedMotion } from "framer-motion";
 import { MapPin } from "lucide-react";
 
 import mapData from "@/lib/indonesia-map.json";
+import { isOnMap, projectToMap } from "@/lib/work-area-config";
+import type { WorkArea } from "@/lib/types";
 
-type City = (typeof mapData.cities)[number];
+type Point = WorkArea & { x: number; y: number };
 
-const hq = mapData.cities.find((city) => city.name === "Mojokerto") || mapData.cities[0];
-
-function arcPath(city: City) {
-  const midX = (hq.x + city.x) / 2;
-  const midY = (hq.y + city.y) / 2;
-  const lift = Math.min(90, Math.abs(city.x - hq.x) * 0.28 + 18);
-  return `M ${hq.x} ${hq.y} Q ${midX} ${midY - lift} ${city.x} ${city.y}`;
-}
-
-export function WorkAreaMap({ cities }: { cities: string[] }) {
+export function WorkAreaMap({ areas }: { areas: WorkArea[] }) {
   const [active, setActive] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
 
-  const points = mapData.cities.filter((city) => cities.some((name) => name.trim() === city.name));
+  const points: Point[] = areas.map((area) => ({ ...area, ...projectToMap(area.lat, area.lng) })).filter(isOnMap);
+  const hq = points.find((point) => point.city === "Mojokerto") || points[0];
+
+  function arcPath(city: Point) {
+    if (!hq) return "";
+    const midX = (hq.x + city.x) / 2;
+    const midY = (hq.y + city.y) / 2;
+    const lift = Math.min(90, Math.abs(city.x - hq.x) * 0.28 + 18);
+    return `M ${hq.x} ${hq.y} Q ${midX} ${midY - lift} ${city.x} ${city.y}`;
+  }
 
   return (
     <div className="border border-slate-200 bg-slate-50">
@@ -35,24 +37,24 @@ export function WorkAreaMap({ cities }: { cities: string[] }) {
           >
             <path d={mapData.path} fill="#dce6f4" stroke="#1c3a72" strokeWidth={1.6} />
 
-            {points.map((city, index) => (
+            {hq && points.filter((city) => city.city !== hq.city).map((city, index) => (
               <motion.path
-                key={`line-${city.name}`}
+                key={`line-${city.id}`}
                 d={arcPath(city)}
                 fill="none"
-                stroke={active === city.name ? "#a56800" : "#ffbd58"}
+                stroke={active === city.city ? "#a56800" : "#ffbd58"}
                 strokeWidth={1.6}
                 strokeDasharray="4 5"
                 initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
-                animate={{ pathLength: 1, opacity: active && active !== city.name ? 0.25 : 0.85 }}
+                animate={{ pathLength: 1, opacity: active && active !== city.city ? 0.25 : 0.85 }}
                 transition={{ duration: reduceMotion ? 0 : 1.4, delay: reduceMotion ? 0 : index * 0.09, ease: "easeOut" }}
               />
             ))}
 
             {points.map((city, index) => (
               <g
-                key={`point-${city.name}`}
-                onMouseEnter={() => setActive(city.name)}
+                key={`point-${city.id}`}
+                onMouseEnter={() => setActive(city.city)}
                 onMouseLeave={() => setActive(null)}
                 className="cursor-pointer"
               >
@@ -73,12 +75,12 @@ export function WorkAreaMap({ cities }: { cities: string[] }) {
                 <circle
                   cx={city.x}
                   cy={city.y}
-                  r={active === city.name ? 8 : 5.5}
-                  fill={city.name === "Mojokerto" ? "#1c3a72" : "#a56800"}
+                  r={active === city.city ? 8 : 5.5}
+                  fill={city.city === hq?.city ? "#1c3a72" : "#a56800"}
                   stroke="#ffffff"
                   strokeWidth={2}
                 />
-                {active === city.name && (
+                {active === city.city && (
                   <g>
                     <rect
                       x={city.x - 48}
@@ -95,7 +97,7 @@ export function WorkAreaMap({ cities }: { cities: string[] }) {
                       fontSize={12}
                       fontFamily="var(--font-data)"
                     >
-                      {city.name}
+                      {city.city}
                     </text>
                   </g>
                 )}
@@ -105,7 +107,7 @@ export function WorkAreaMap({ cities }: { cities: string[] }) {
 
           <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 bg-navy" /> Pusat workshop — Mojokerto
+              <span className="h-2 w-2 bg-navy" /> Pusat workshop — {hq?.city || "Mojokerto"}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 bg-amber-dark" /> Lokasi proyek
@@ -123,18 +125,18 @@ export function WorkAreaMap({ cities }: { cities: string[] }) {
           <div className="mt-2 grid grid-cols-2 gap-px bg-slate-200">
             {points.map((city) => (
               <button
-                key={city.name}
+                key={city.id}
                 type="button"
-                onMouseEnter={() => setActive(city.name)}
+                onMouseEnter={() => setActive(city.city)}
                 onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(city.name)}
+                onFocus={() => setActive(city.city)}
                 onBlur={() => setActive(null)}
                 className={`flex items-center gap-1.5 bg-white px-2.5 py-2 text-left text-[11px] font-medium transition-colors ${
-                  active === city.name ? "bg-navy text-white" : "text-slate-700 hover:bg-slate-50"
+                  active === city.city ? "bg-navy text-white" : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <MapPin size={11} className={active === city.name ? "text-amber" : "text-amber-dark"} />
-                <span className="truncate">{city.name}</span>
+                <MapPin size={11} className={active === city.city ? "text-amber" : "text-amber-dark"} />
+                <span className="truncate">{city.city}</span>
               </button>
             ))}
           </div>

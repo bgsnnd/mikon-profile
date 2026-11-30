@@ -11,6 +11,7 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
+  MapPinned,
   Menu,
   Package,
   Settings,
@@ -26,6 +27,7 @@ const icons = {
   products: Package,
   projects: BriefcaseBusiness,
   gallery: Images,
+  workAreas: MapPinned,
   inbox: Inbox,
   account: Settings,
 };

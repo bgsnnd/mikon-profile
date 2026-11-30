@@ -166,6 +166,33 @@ async function main() {
     );
   }
 
+  const workAreas: Array<[string, number, number]> = [
+    ["Palu", -0.9066, 119.9621],
+    ["Jayapura", -2.535, 140.6714],
+    ["Sorong", -0.9066, 131.3135],
+    ["Merauke", -8.5231, 140.3738],
+    ["Rote", -10.9515, 123.1459],
+    ["Pati", -6.7622, 111.1001],
+    ["Demak", -6.8995, 110.5049],
+    ["Mojokerto", -7.103, 112.5126],
+    ["Malang", -7.9977, 112.8432],
+    ["Tulungagung", -8.0971, 111.9977],
+    ["Ponorogo", -7.8888, 111.5583],
+    ["Tuban", -6.9089, 112.2433],
+  ];
+  const workAreaCount = await query<RowDataPacket & { total: number }[]>(
+    "SELECT COUNT(*) AS total FROM work_areas",
+  );
+  if (workAreaCount[0].total === 0) {
+    for (let index = 0; index < workAreas.length; index += 1) {
+      const [city, lat, lng] = workAreas[index];
+      await execute(
+        `INSERT INTO work_areas (city, lat, lng, sort_order, is_active) VALUES (?, ?, ?, ?, 1)`,
+        [city, lat, lng, index],
+      );
+    }
+  }
+
   const galleryCount = await query<RowDataPacket & { total: number }[]>(
     "SELECT COUNT(*) AS total FROM gallery",
   );

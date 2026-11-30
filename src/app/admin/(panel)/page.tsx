@@ -138,6 +138,7 @@ export default async function AdminDashboard() {
                 ["/admin/products", "Kelola Produk"],
                 ["/admin/projects", "Kelola Proyek"],
                 ["/admin/gallery", "Upload Galeri"],
+                ["/admin/work-areas", "Kelola Wilayah"],
                 ["/admin/account", "Ganti Password"],
               ].map(([href, label]) => (
                 <Link

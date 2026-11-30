@@ -1,7 +1,8 @@
 import { unstable_cache } from "next/cache";
 
 import { query } from "@/lib/db";
-import type { Company, ContactMessage, GalleryItem, Product, Project, PublicData, SettingMap } from "@/lib/types";
+import type { Company, ContactMessage, GalleryItem, Product, Project, PublicData, SettingMap, WorkArea } from "@/lib/types";
+import { getWorkAreas, workAreasFromNames } from "@/lib/work-areas";
 
 async function loadPublicData(): Promise<PublicData> {
   const [companyRows, productRows, projectRows, galleryRows, settingRows] = await Promise.all([
@@ -15,11 +16,20 @@ async function loadPublicData(): Promise<PublicData> {
   const settings: SettingMap = {};
   for (const row of settingRows) settings[row.setting_key] = row.setting_value;
 
+  let workAreas: WorkArea[];
+  try {
+    workAreas = await getWorkAreas(false);
+  } catch {
+    // Fallback untuk hosting yang belum mengizinkan CREATE TABLE.
+    workAreas = workAreasFromNames((settings.working_area || "").split(","));
+  }
+
   return {
     company: companyRows[0],
     products: productRows,
     projects: projectRows,
     gallery: galleryRows,
+    workAreas,
     settings,
   };
 }
@@ -46,11 +56,19 @@ export async function getAdminData() {
   const settings: SettingMap = {};
   for (const row of settingRows) settings[row.setting_key] = row.setting_value;
 
+  let workAreas: WorkArea[];
+  try {
+    workAreas = await getWorkAreas(true);
+  } catch {
+    workAreas = workAreasFromNames((settings.working_area || "").split(","));
+  }
+
   return {
     company: companyRows[0],
     products: productRows,
     projects: projectRows,
     gallery: galleryRows,
+    workAreas,
     settings,
     messages: messageRows,
     admin: adminRows[0],

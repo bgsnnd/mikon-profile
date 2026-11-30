@@ -13,14 +13,14 @@ import { getPublicData } from "@/lib/data";
 export default async function HomePage() {
   // Jangan query database saat build — hosting mungkin belum punya DB/env saat deploy.
   await connection();
-  const { company, products, projects, gallery, settings } = await getPublicData();
+  const { company, products, projects, gallery, workAreas, settings } = await getPublicData();
 
   return (
     <>
       <Header company={company} />
       <main>
         <Hero company={company} settings={settings} />
-        <About company={company} workingArea={settings.working_area || ""} />
+        <About company={company} workAreas={workAreas} />
         <Products products={products} />
         <Projects projects={projects} />
         <Gallery items={gallery} />

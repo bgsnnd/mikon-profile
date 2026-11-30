@@ -1,8 +1,7 @@
 import { WorkAreaMap } from "@/components/public/WorkAreaMap";
-import type { Company } from "@/lib/types";
+import type { Company, WorkArea } from "@/lib/types";
 
-export function About({ company, workingArea }: { company: Company; workingArea: string }) {
-  const cities = workingArea.split(",").map((city) => city.trim()).filter(Boolean);
+export function About({ company, workAreas }: { company: Company; workAreas: WorkArea[] }) {
   const missions = Array.isArray(company.mission) ? company.mission : [];
 
   const highlights = [
@@ -71,7 +70,7 @@ export function About({ company, workingArea }: { company: Company; workingArea:
           </div>
         </div>
 
-        {cities.length > 0 && (
+        {workAreas.length > 0 && (
           <div className="mt-14 pt-2">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
@@ -79,7 +78,7 @@ export function About({ company, workingArea }: { company: Company; workingArea:
                   Jangkauan Operasional
                 </p>
                 <h3 className="mt-1 font-heading text-2xl font-bold uppercase tracking-tight text-navy">
-                  Wilayah Kerja — {cities.length} Kota
+                  Wilayah Kerja — {workAreas.length} Kota
                 </h3>
               </div>
               <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">
@@ -87,7 +86,7 @@ export function About({ company, workingArea }: { company: Company; workingArea:
               </p>
             </div>
             <div className="mt-6">
-              <WorkAreaMap cities={cities} />
+              <WorkAreaMap areas={workAreas} />
             </div>
           </div>
         )}

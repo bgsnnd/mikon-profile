@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import { changePassword, login, logout, requireAdmin } from "@/lib/auth";
 import { execute, withTransaction } from "@/lib/db";
+import { MAP_BOUNDS } from "@/lib/work-area-config";
+import { ensureWorkAreaTable } from "@/lib/work-areas";
 
 function revalidatePublic() {
   revalidatePath("/");
@@ -17,6 +19,11 @@ function str(form: FormData, key: string) {
 function int(form: FormData, key: string, fallback = 0) {
   const value = Number(str(form, key));
   return Number.isFinite(value) ? Math.trunc(value) : fallback;
+}
+
+function num(form: FormData, key: string, fallback = 0) {
+  const value = Number(str(form, key));
+  return Number.isFinite(value) ? value : fallback;
 }
 
 export type ActionState = { ok: boolean; message: string } | null;
@@ -160,6 +167,52 @@ export async function deleteGalleryAction(id: number) {
   await execute("DELETE FROM gallery WHERE id = ?", [id]);
   revalidatePublic();
   revalidatePath("/admin/gallery");
+}
+
+export async function saveWorkAreaAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  await ensureWorkAreaTable();
+
+  const id = int(form, "id");
+  const city = str(form, "city");
+  const lat = num(form, "lat");
+  const lng = num(form, "lng");
+
+  if (!city) return { ok: false, message: "Nama kota wajib diisi." };
+  if (lat < MAP_BOUNDS.minLat || lat > MAP_BOUNDS.maxLat || lng < MAP_BOUNDS.minLng || lng > MAP_BOUNDS.maxLng) {
+    return { ok: false, message: `Koordinat harus berada di rentang peta: lat ${MAP_BOUNDS.minLat} s.d. ${MAP_BOUNDS.maxLat}, lng ${MAP_BOUNDS.minLng} s.d. ${MAP_BOUNDS.maxLng}.` };
+  }
+
+  const values = [city, lat, lng, int(form, "sort_order"), int(form, "is_active", 1)];
+  try {
+    if (id) {
+      await execute(
+        `UPDATE work_areas SET city=?, lat=?, lng=?, sort_order=?, is_active=? WHERE id=?`,
+        [...values, id],
+      );
+    } else {
+      await execute(
+        `INSERT INTO work_areas (city, lat, lng, sort_order, is_active) VALUES (?,?,?,?,?)`,
+        values,
+      );
+    }
+  } catch (error) {
+    return { ok: false, message: error instanceof Error && error.message.includes("Duplicate")
+      ? `Kota "${city}" sudah ada.`
+      : "Gagal menyimpan wilayah kerja." };
+  }
+
+  revalidatePublic();
+  revalidatePath("/admin/work-areas");
+  return { ok: true, message: id ? "Wilayah kerja diperbarui." : "Wilayah kerja ditambahkan." };
+}
+
+export async function deleteWorkAreaAction(id: number) {
+  await requireAdmin();
+  await ensureWorkAreaTable();
+  await execute("DELETE FROM work_areas WHERE id = ?", [id]);
+  revalidatePublic();
+  revalidatePath("/admin/work-areas");
 }
 
 export async function markMessageReadAction(id: number) {

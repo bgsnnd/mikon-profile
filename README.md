@@ -67,6 +67,12 @@ npm run db:seed
 
 Segera ganti password via `/admin/account` setelah login pertama.
 
+## Wilayah kerja (peta operasional)
+
+Titik kota pada peta disimpan di tabel `work_areas` dan bisa dikelola di **`/admin/work-areas`** (tambah, edit, hapus, aktif/nonaktif). Kolom `lat`/`lng` dikonversi otomatis ke posisi SVG; bentuk dasar peta tetap berupa aset statis `src/lib/indonesia-map.json`.
+
+Tabel `work_areas` dibuat otomatis beserta 12 kota awal saat halaman pertama kali diakses. Pastikan user database memiliki hak `CREATE TABLE`. Jika tidak, jalankan DDL di `src/lib/schema.sql` manual melalui phpMyAdmin.
+
 ## Struktur penting
 
 ```
@@ -83,5 +89,5 @@ public/uploads/               Foto dokumentasi & hasil upload admin
 
 ## Catatan
 
-- `npm audit` melaporkan beberapa vulnerabilitas transitif dari dependency build. Tidak memblokir build; jalankan `npm audit fix` bila perlu.
+- `npm audit` saat ini bersih (0 vulnerabilities). Jalankan ulang setelah menambah dependency.
 - `next-env.d.ts` bisa berubah otomatis antara path `.next/types/...` (build) dan `.next/dev/types/...` (dev). Normal; tidak perlu di-commit ulang.

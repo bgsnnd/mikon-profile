@@ -53,6 +53,15 @@ export interface GalleryItem {
   is_active: number;
 }
 
+export interface WorkArea {
+  id: number;
+  city: string;
+  lat: number;
+  lng: number;
+  sort_order: number;
+  is_active: number;
+}
+
 export interface ContactMessage {
   id: number;
   name: string;
@@ -69,6 +78,7 @@ export interface PublicData {
   products: Product[];
   projects: Project[];
   gallery: GalleryItem[];
+  workAreas: WorkArea[];
   settings: SettingMap;
 }
 
