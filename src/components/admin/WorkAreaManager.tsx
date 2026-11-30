@@ -144,7 +144,8 @@ export function WorkAreaManager({ areas }: { areas: WorkArea[] }) {
             {areas.length === 0 ? "Belum ada wilayah. Tambahkan yang pertama." : "Tidak ada wilayah yang cocok dengan filter."}
           </div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3 font-semibold">Kota</th>
@@ -187,6 +188,7 @@ export function WorkAreaManager({ areas }: { areas: WorkArea[] }) {
               ))}
             </tbody>
           </table>
+          </div>
         )}
         <AdminPagination
           page={safePage}

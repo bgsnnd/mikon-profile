@@ -216,7 +216,8 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
             {items.length === 0 ? "Belum ada entri. Tambahkan yang pertama." : "Tidak ada entri yang cocok dengan filter."}
           </div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3 font-semibold">Nama</th>
@@ -266,6 +267,7 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
               ))}
             </tbody>
           </table>
+          </div>
         )}
         <AdminPagination
           page={safePage}
