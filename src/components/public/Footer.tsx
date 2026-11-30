@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import type { Company, SettingMap } from "@/lib/types";
 
@@ -58,7 +57,6 @@ export function Footer({ company, settings }: { company: Company; settings: Sett
       <div className="border-t border-slate-800">
         <div className="container-site flex flex-col gap-2 py-5 font-mono text-[10px] uppercase tracking-wider sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {company.name}. All rights reserved.</p>
-          <Link href="/admin/login" className="hover:text-white">Admin Portal</Link>
         </div>
       </div>
     </footer>
