@@ -54,7 +54,7 @@ export function LoginForm() {
               </div>
             </div>
             <FormStatus state={state} />
-            <button type="submit" disabled={pending} className="btn-primary w-full py-3.5">
+            <button type="submit" disabled={pending} className="btn btn-primary w-full py-3.5">
               {pending ? "Memeriksa..." : "Masuk"} <ArrowRight size={16} />
             </button>
           </form>

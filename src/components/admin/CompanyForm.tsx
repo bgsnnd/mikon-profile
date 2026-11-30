@@ -24,7 +24,7 @@ export function CompanyForm({ company, settings }: { company: Company; settings:
             <h2 className="text-base font-bold text-navy">Identitas Perusahaan</h2>
             <p className="mt-1 text-xs text-slate-500">Data ini tampil di halaman Tentang, Kontak, dan Footer.</p>
           </div>
-          <button type="submit" disabled={pending} className="btn-primary"><Save size={15} /> {pending ? "Menyimpan..." : "Simpan"}</button>
+          <button type="submit" disabled={pending} className="btn btn-primary"><Save size={15} /> {pending ? "Menyimpan..." : "Simpan"}</button>
         </div>
         <FormStatus state={state} />
 
@@ -85,7 +85,7 @@ export function CompanyForm({ company, settings }: { company: Company; settings:
             <h2 className="text-base font-bold text-navy">Angka & Kontak Cepat</h2>
             <p className="mt-1 text-xs text-slate-500">Digunakan di hero, footer, dan tombol WhatsApp.</p>
           </div>
-          <button type="submit" disabled={settingsPending} className="btn-primary"><Save size={15} /> {settingsPending ? "Menyimpan..." : "Simpan"}</button>
+          <button type="submit" disabled={settingsPending} className="btn btn-primary"><Save size={15} /> {settingsPending ? "Menyimpan..." : "Simpan"}</button>
         </div>
         <FormStatus state={settingsState} />
         <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

@@ -4,10 +4,13 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
 
+import { useToast } from "@/components/admin/AdminToast";
+
 export function ImageUpload({ name, value, onChange }: { name: string; value: string; onChange: (url: string) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const { push } = useToast();
 
   async function upload(file: File) {
     setUploading(true);
@@ -19,8 +22,11 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
       const result = (await response.json()) as { url?: string; error?: string };
       if (!response.ok || !result.url) throw new Error(result.error || "Upload gagal.");
       onChange(result.url);
+      push("success", "Gambar berhasil diunggah. Jangan lupa simpan perubahan.");
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Upload gagal.");
+      const message = error instanceof Error ? error.message : "Upload gagal.";
+      setError(message);
+      push("error", message);
     } finally {
       setUploading(false);
     }
@@ -31,7 +37,7 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
       <label className="field-label">Gambar</label>
       <input type="hidden" name={name} value={value} />
       {value ? (
-        <div className="group relative aspect-video w-full max-w-sm overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+        <div className="group relative aspect-video w-full max-w-sm overflow-hidden border border-slate-200 bg-slate-100">
           <Image src={value} alt="Preview" fill className="object-cover" unoptimized />
           <button
             type="button"
@@ -46,7 +52,7 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex aspect-video w-full max-w-sm flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-500 transition hover:border-amber hover:bg-amber/5"
+          className="flex aspect-video w-full max-w-sm flex-col items-center justify-center gap-2 border border-dashed border-slate-300 bg-slate-50 text-slate-500 transition hover:border-amber hover:bg-amber/5"
         >
           {uploading ? <Loader2 size={24} className="animate-spin" /> : <ImagePlus size={24} />}
           <span className="text-xs font-semibold">{uploading ? "Mengunggah..." : "Klik untuk upload gambar"}</span>

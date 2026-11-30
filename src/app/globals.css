@@ -7,6 +7,7 @@
   --color-amber: #ffbd58;
   --color-amber-dark: #a56800;
   --color-slate-subtle: #f4f6fa;
+  --color-sand: #f4f6fa;
   --font-sans: var(--font-body), "IBM Plex Sans", system-ui, sans-serif;
   --font-heading: var(--font-display), "IBM Plex Sans Condensed", sans-serif;
   --font-mono: var(--font-data), "IBM Plex Mono", monospace;
@@ -83,6 +84,67 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   line-height: 1.03;
   letter-spacing: -0.02em;
+  color: var(--color-navy);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  padding: 0.6rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-sm {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.7rem;
+}
+.btn-primary {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.btn-secondary {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--color-navy);
+  color: var(--color-navy);
+  background: #f8fafc;
+}
+.btn-danger {
+  background: #ffffff;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+.btn-ghost {
+  background: transparent;
+  color: #475569;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: #f1f5f9;
   color: var(--color-navy);
 }
 

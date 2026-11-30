@@ -46,7 +46,7 @@ export function AccountForm({ admin }: { admin: { name: string; email: string; c
             <input id="next" name="next" type="password" required minLength={8} className="field" autoComplete="new-password" />
           </div>
         </div>
-        <button type="submit" disabled={pending} className="btn-primary mt-6">Simpan Password</button>
+        <button type="submit" disabled={pending} className="btn btn-primary mt-6">Simpan Password</button>
       </form>
     </div>
   );
