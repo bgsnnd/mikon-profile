@@ -1,8 +1,8 @@
 import Image from "next/image";
 
-import type { Company, SettingMap } from "@/lib/types";
+import type { PublicCompany, SettingMap } from "@/lib/types";
 
-export function Footer({ company, settings }: { company: Company; settings: SettingMap }) {
+export function Footer({ company, settings }: { company: PublicCompany; settings: SettingMap }) {
   return (
     <footer className="bg-ink text-slate-400">
       <div className="container-site grid gap-10 py-14 md:grid-cols-12">

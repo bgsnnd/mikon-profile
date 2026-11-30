@@ -4,11 +4,11 @@ import { useActionState } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import { submitContactAction, type ActionState } from "@/app/actions";
-import type { Company } from "@/lib/types";
+import type { PublicCompany } from "@/lib/types";
 
 const initial: ActionState = null;
 
-export function Contact({ company }: { company: Company }) {
+export function Contact({ company }: { company: PublicCompany }) {
   const [state, action, pending] = useActionState(submitContactAction, initial);
   const wa = company.phone1.replace(/[^\d]/g, "");
 

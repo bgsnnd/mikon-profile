@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
-import type { Company, SettingMap } from "@/lib/types";
+import type { PublicCompany, SettingMap } from "@/lib/types";
 
-export function Hero({ company, settings }: { company: Company; settings: SettingMap }) {
+export function Hero({ company, settings }: { company: PublicCompany; settings: SettingMap }) {
   const specs = [
     { label: "Proyek Selesai", value: settings.stats_projects || "18" },
     { label: "Wilayah Layanan", value: settings.stats_cities || "12" },

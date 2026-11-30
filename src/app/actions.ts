@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { changePassword, login, logout, requireAdmin } from "@/lib/auth";
 import { execute, withTransaction } from "@/lib/db";
 import { MAP_BOUNDS } from "@/lib/work-area-config";
 import { ensureWorkAreaTable } from "@/lib/work-areas";
+import { ipFromHeaders, rateLimit } from "@/lib/rate-limit";
 
 function revalidatePublic() {
   revalidatePath("/");
@@ -29,6 +31,10 @@ function num(form: FormData, key: string, fallback = 0) {
 export type ActionState = { ok: boolean; message: string } | null;
 
 export async function loginAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const ip = ipFromHeaders(await headers());
+  if (!rateLimit(`login:${ip}`, 10, 15 * 60_000)) {
+    return { ok: false, message: "Terlalu banyak percobaan login. Coba lagi dalam 15 menit." };
+  }
   const ok = await login(str(form, "email"), str(form, "password"));
   if (!ok) return { ok: false, message: "Email atau password salah." };
   redirect("/admin");
@@ -238,6 +244,10 @@ export async function changePasswordAction(_prev: ActionState, form: FormData): 
 }
 
 export async function submitContactAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const ip = ipFromHeaders(await headers());
+  if (!rateLimit(`contact:${ip}`, 5, 60 * 60_000)) {
+    return { ok: false, message: "Terlalu banyak pesan dikirim. Coba lagi dalam 1 jam." };
+  }
   const name = str(form, "name");
   const message = str(form, "message");
   if (!name || !message) return { ok: false, message: "Nama dan pesan wajib diisi." };

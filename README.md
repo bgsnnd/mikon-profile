@@ -59,19 +59,29 @@ npm run db:seed
 
 > `npm run db:seed` akan membuat tabel dan mengisi data awal. Jangan dijalankan ulang setelah ada data produksi.
 
-## Akun admin bawaan
+## Akun admin
 
 - URL: `/admin/login`
-- Email: `admin@mikon.co.id`
-- Password: `admin123`
+- Email: nilai `ADMIN_EMAIL` (default: `admin@mikon.co.id`)
+- Password: nilai `ADMIN_PASSWORD` yang kamu isi sebelum menjalankan seeder
 
-Segera ganti password via `/admin/account` setelah login pertama.
+Jangan pernah memakai password default/umum. Segera ganti via `/admin/account` setelah login pertama, lalu hapus `ADMIN_PASSWORD` dari environment production bila sudah tidak dipakai seeder.
 
 ## Wilayah kerja (peta operasional)
 
 Titik kota pada peta disimpan di tabel `work_areas` dan bisa dikelola di **`/admin/work-areas`** (tambah, edit, hapus, aktif/nonaktif). Kolom `lat`/`lng` dikonversi otomatis ke posisi SVG; bentuk dasar peta tetap berupa aset statis `src/lib/indonesia-map.json`.
 
 Tabel `work_areas` dibuat otomatis beserta 12 kota awal saat halaman pertama kali diakses. Pastikan user database memiliki hak `CREATE TABLE`. Jika tidak, jalankan DDL di `src/lib/schema.sql` manual melalui phpMyAdmin.
+
+## Catatan keamanan
+
+- `ADMIN_SESSION_SECRET` wajib diisi dengan nilai acak minimal 32 karakter; tidak ada fallback. Menggantinya akan menginvalidasi semua sesi aktif.
+- Sesi berlaku 1 hari, dan sandi akun menjadi bagian dari tanda tangan sesi: mengganti password otomatis membatalkan sesi lama.
+- Seeder menolak jalan tanpa `ADMIN_PASSWORD`; tidak ada password default.
+- Upload hanya menerima gambar dengan tanda tangan magic-byte yang sesuai, maksimal 5 MB, dan dilindungi auth + Origin check.
+- Login, kontak, dan upload punya pembatasan laju sederhana berbasis IP (in-memory, best-effort pada shared hosting).
+- Header keamanan (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS di produksi) ditambahkan lewat `next.config.mjs`.
+- Jangan pernah meng-commit atau membagikan `.env` / `.env.local` / ZIP deployment yang berisi kredensial.
 
 ## Struktur penting
 

@@ -1,8 +1,27 @@
 import { unstable_cache } from "next/cache";
 
 import { query } from "@/lib/db";
-import type { Company, ContactMessage, GalleryItem, Product, Project, PublicData, SettingMap, WorkArea } from "@/lib/types";
+import type { Company, ContactMessage, GalleryItem, Product, Project, PublicCompany, PublicData, SettingMap, WorkArea } from "@/lib/types";
 import { getWorkAreas, workAreasFromNames } from "@/lib/work-areas";
+
+function toPublicCompany(company: Company): PublicCompany {
+  return {
+    id: company.id,
+    name: company.name,
+    tagline: company.tagline,
+    about: company.about,
+    address: company.address,
+    phone1: company.phone1,
+    phone2: company.phone2,
+    email: company.email,
+    nib: company.nib,
+    logo: company.logo,
+    hero_image: company.hero_image,
+    vision: company.vision,
+    mission: company.mission,
+    updated_at: company.updated_at,
+  };
+}
 
 async function loadPublicData(): Promise<PublicData> {
   const [companyRows, productRows, projectRows, galleryRows, settingRows] = await Promise.all([
@@ -25,7 +44,7 @@ async function loadPublicData(): Promise<PublicData> {
   }
 
   return {
-    company: companyRows[0],
+    company: toPublicCompany(companyRows[0]),
     products: productRows,
     projects: projectRows,
     gallery: galleryRows,

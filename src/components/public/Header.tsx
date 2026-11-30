@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
-import type { Company } from "@/lib/types";
+import type { PublicCompany } from "@/lib/types";
 
 const links = [
   { href: "#tentang", label: "Tentang" },
@@ -15,7 +15,7 @@ const links = [
   { href: "#kontak", label: "Kontak" },
 ];
 
-export function Header({ company }: { company: Company }) {
+export function Header({ company }: { company: PublicCompany }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 

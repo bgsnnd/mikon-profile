@@ -1,7 +1,7 @@
 import { WorkAreaMap } from "@/components/public/WorkAreaMap";
-import type { Company, WorkArea } from "@/lib/types";
+import type { PublicCompany, WorkArea } from "@/lib/types";
 
-export function About({ company, workAreas }: { company: Company; workAreas: WorkArea[] }) {
+export function About({ company, workAreas }: { company: PublicCompany; workAreas: WorkArea[] }) {
   const missions = Array.isArray(company.mission) ? company.mission : [];
 
   const highlights = [

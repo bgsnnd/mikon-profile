@@ -20,6 +20,9 @@ export interface Company {
   updated_at: string;
 }
 
+/** Data perusahaan yang aman dikirim ke halaman publik. */
+export type PublicCompany = Omit<Company, "business_field" | "notary" | "npwp">;
+
 export interface Product {
   id: number;
   category: string;
@@ -74,7 +77,7 @@ export interface ContactMessage {
 }
 
 export interface PublicData {
-  company: Company;
+  company: PublicCompany;
   products: Product[];
   projects: Project[];
   gallery: GalleryItem[];

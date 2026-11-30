@@ -9,24 +9,35 @@ import bcrypt from "bcryptjs";
 import { execute, query } from "@/lib/db";
 
 const COOKIE_NAME = "mikon_admin";
-const SESSION_DAYS = 7;
+const SESSION_DAYS = 1;
 
 function secret() {
-  return process.env.ADMIN_SESSION_SECRET || "dev-only-secret-change-me-please-32chars";
+  const value = process.env.ADMIN_SESSION_SECRET;
+  if (!value || value.length < 32) {
+    throw new Error("ADMIN_SESSION_SECRET wajib diisi dengan nilai acak minimal 32 karakter.");
+  }
+  return value;
 }
 
 function sign(payload: string) {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-function createToken(userId: number) {
+type TokenPayload = { uid: number; ver: string; exp: number; nonce: string };
+
+function createToken(userId: number, version: string) {
   const payload = Buffer.from(
-    JSON.stringify({ uid: userId, exp: Date.now() + SESSION_DAYS * 86400_000, nonce: randomBytes(8).toString("hex") }),
+    JSON.stringify({
+      uid: userId,
+      ver: version,
+      exp: Date.now() + SESSION_DAYS * 86400_000,
+      nonce: randomBytes(8).toString("hex"),
+    } satisfies TokenPayload),
   ).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
 
-function verifyToken(token: string | undefined): number | null {
+function verifyToken(token: string | undefined): TokenPayload | null {
   if (!token) return null;
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return null;
@@ -35,9 +46,9 @@ function verifyToken(token: string | undefined): number | null {
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (!decoded.uid || decoded.exp < Date.now()) return null;
-    return decoded.uid as number;
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as TokenPayload;
+    if (!decoded.uid || !decoded.ver || decoded.exp < Date.now()) return null;
+    return decoded;
   } catch {
     return null;
   }
@@ -53,7 +64,7 @@ export async function login(email: string, password: string) {
     return false;
   }
   const store = await cookies();
-  store.set(COOKIE_NAME, createToken(user.id), {
+  store.set(COOKIE_NAME, createToken(user.id, user.password_hash.slice(0, 16)), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -70,13 +81,15 @@ export async function logout() {
 
 export async function getSessionUser() {
   const store = await cookies();
-  const uid = verifyToken(store.get(COOKIE_NAME)?.value);
-  if (!uid) return null;
-  const rows = await query<{ id: number; name: string; email: string }[]>(
-    "SELECT id, name, email FROM admin_users WHERE id = ? LIMIT 1",
-    [uid],
+  const token = verifyToken(store.get(COOKIE_NAME)?.value);
+  if (!token) return null;
+  const rows = await query<{ id: number; name: string; email: string; password_hash: string }[]>(
+    "SELECT id, name, email, password_hash FROM admin_users WHERE id = ? LIMIT 1",
+    [token.uid],
   );
-  return rows[0] || null;
+  const user = rows[0];
+  if (!user || user.password_hash.slice(0, 16) !== token.ver) return null;
+  return { id: user.id, name: user.name, email: user.email };
 }
 
 export async function requireAdmin() {

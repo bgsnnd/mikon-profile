@@ -11,6 +11,10 @@ loadEnv();
 
 async function main() {
   const schema = readFileSync(resolve(process.cwd(), "src/lib/schema.sql"), "utf8");
+  const dbName = process.env.DB_NAME || "mikon_profile";
+  if (!/^[A-Za-z0-9_]+$/.test(dbName)) {
+    throw new Error("DB_NAME hanya boleh berisi huruf, angka, dan underscore.");
+  }
   const bootstrap = mysql.createPool({
     host: process.env.DB_HOST || "127.0.0.1",
     port: Number(process.env.DB_PORT || 3306),
@@ -19,7 +23,7 @@ async function main() {
     multipleStatements: true,
   });
   await bootstrap.execute(
-    `CREATE DATABASE IF NOT EXISTS ${process.env.DB_NAME || "mikon_profile"} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
+    `CREATE DATABASE IF NOT EXISTS \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
   );
   await bootstrap.end();
 
@@ -29,7 +33,8 @@ async function main() {
   }
 
   const adminEmail = process.env.ADMIN_EMAIL || "admin@mikon.co.id";
-  const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword) throw new Error("ADMIN_PASSWORD wajib diisi sebelum menjalankan seeder.");
   const hash = await bcrypt.hash(adminPassword, 12);
   await execute(
     `INSERT INTO admin_users (name, email, password_hash) VALUES (?, ?, ?)
@@ -218,7 +223,7 @@ async function main() {
     }
   }
 
-  console.log("✓ Seed selesai. Admin:", adminEmail, "/", adminPassword);
+  console.log("✓ Seed selesai. Admin:", adminEmail);
   await pool.end();
 }
 
