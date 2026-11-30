@@ -57,38 +57,70 @@ export function About({ company, workingArea }: { company: Company; workingArea:
             </div>
           </div>
 
-          <div className="space-y-8 md:col-span-7">
-            <p className="text-[15px] leading-8 text-slate-700">{company.about}</p>
+          <div className="md:col-span-7">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+              Profil Singkat
+            </p>
+            <p className="mt-3 text-[15px] leading-8 text-slate-700">{company.about}</p>
 
-            <div className="border-l-2 border-amber pl-5">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
-                Visi
-              </p>
-              <p className="mt-2 font-heading text-xl font-semibold leading-snug text-navy sm:text-2xl">
-                {company.vision}
-              </p>
-            </div>
-
-            <div>
-              <p className="border-b-2 border-navy pb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-navy">
-                Misi — {String(missions.length).padStart(2, "0")} Poin
-              </p>
-              <div className="divide-y divide-slate-200">
-                {missions.map((item, index) => (
-                  <div key={index} className="grid grid-cols-[32px_1fr] gap-3 py-3">
-                    <span className="font-mono text-xs font-semibold text-amber-dark">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p className="text-sm leading-6 text-slate-700">{item}</p>
-                  </div>
-                ))}
+            <div className="mt-7 grid border border-slate-200 bg-slate-50/70 sm:grid-cols-3 sm:divide-x sm:divide-slate-200">
+              <div className="border-b border-slate-200 px-4 py-3 sm:border-b-0">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Layanan Utama
+                </p>
+                <p className="mt-1 text-xs font-semibold text-navy">
+                  Fabrikasi, Instalasi &amp; Commissioning
+                </p>
+              </div>
+              <div className="border-b border-slate-200 px-4 py-3 sm:border-b-0">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Sektor Industri
+                </p>
+                <p className="mt-1 text-xs font-semibold text-navy">
+                  Readymix, Precast &amp; Infrastruktur
+                </p>
+              </div>
+              <div className="px-4 py-3">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Basis Workshop
+                </p>
+                <p className="mt-1 text-xs font-semibold text-navy">
+                  Gondang, Mojokerto
+                </p>
               </div>
             </div>
           </div>
         </div>
 
+        <div className="mt-12 grid gap-10 border-t-2 border-navy pt-8 md:grid-cols-2 md:gap-14">
+          <div className="border-l-2 border-amber pl-5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
+              Visi
+            </p>
+            <p className="mt-3 font-heading text-xl font-semibold leading-snug text-navy sm:text-2xl">
+              {company.vision}
+            </p>
+          </div>
+
+          <div className="md:border-l md:border-slate-200 md:pl-10">
+            <p className="border-b-2 border-navy pb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-navy">
+              Misi — {String(missions.length).padStart(2, "0")} Poin
+            </p>
+            <div className="divide-y divide-slate-200">
+              {missions.map((item, index) => (
+                <div key={index} className="grid grid-cols-[32px_1fr] gap-3 py-3">
+                  <span className="font-mono text-xs font-semibold text-amber-dark">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <p className="text-sm leading-6 text-slate-700">{item}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {cities.length > 0 && (
-          <div className="mt-14 border-t-2 border-navy pt-6">
+          <div className="mt-14 border-t border-slate-300 pt-6">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-dark">
