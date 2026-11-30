@@ -30,6 +30,11 @@ export const metadata: Metadata = {
   },
   description:
     "Fabrikasi, instalasi, dan commissioning batching plant, stone crusher, silo, serta otomasi industri konstruksi di seluruh Indonesia.",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/mikon-logo.png",
+  },
   openGraph: {
     title: "CV. Srity Mitra Konstruksi — MIKON",
     description: "Batching Plant Contractor & Supplier berbasis di Mojokerto, Indonesia.",
