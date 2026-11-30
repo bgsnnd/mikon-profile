@@ -1,0 +1,197 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { changePassword, login, logout, requireAdmin } from "@/lib/auth";
+import { execute, withTransaction } from "@/lib/db";
+
+function revalidatePublic() {
+  revalidatePath("/");
+}
+
+function str(form: FormData, key: string) {
+  return String(form.get(key) ?? "").trim();
+}
+
+function int(form: FormData, key: string, fallback = 0) {
+  const value = Number(str(form, key));
+  return Number.isFinite(value) ? Math.trunc(value) : fallback;
+}
+
+export type ActionState = { ok: boolean; message: string } | null;
+
+export async function loginAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const ok = await login(str(form, "email"), str(form, "password"));
+  if (!ok) return { ok: false, message: "Email atau password salah." };
+  redirect("/admin");
+}
+
+export async function logoutAction() {
+  await logout();
+  redirect("/admin/login");
+}
+
+export async function saveCompanyAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const mission = str(form, "mission")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  await execute(
+    `UPDATE company SET name=?, tagline=?, about=?, address=?, phone1=?, phone2=?, email=?,
+     business_field=?, notary=?, npwp=?, nib=?, logo=?, hero_image=?, vision=?, mission=? WHERE id=1`,
+    [
+      str(form, "name"), str(form, "tagline"), str(form, "about"), str(form, "address"),
+      str(form, "phone1"), str(form, "phone2"), str(form, "email"), str(form, "business_field"),
+      str(form, "notary"), str(form, "npwp"), str(form, "nib"), str(form, "logo"),
+      str(form, "hero_image"), str(form, "vision"), JSON.stringify(mission),
+    ],
+  );
+  revalidatePublic();
+  revalidatePath("/admin/company");
+  return { ok: true, message: "Profil perusahaan berhasil disimpan." };
+}
+
+export async function saveSettingsAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const keys = ["stats_projects", "stats_years", "stats_cities", "stats_team", "whatsapp_number", "footer_note"];
+  await withTransaction(async (conn) => {
+    for (const key of keys) {
+      await conn.execute(
+        `INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+        [key, str(form, key)],
+      );
+    }
+  });
+  revalidatePublic();
+  return { ok: true, message: "Pengaturan berhasil disimpan." };
+}
+
+export async function saveProductAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = int(form, "id");
+  const values = [
+    str(form, "category"), str(form, "code"), str(form, "name"), str(form, "description"),
+    str(form, "image"), int(form, "sort_order"), int(form, "is_active", 1),
+  ];
+  if (id) {
+    await execute(
+      `UPDATE products SET category=?, code=?, name=?, description=?, image=?, sort_order=?, is_active=? WHERE id=?`,
+      [...values, id],
+    );
+  } else {
+    await execute(
+      `INSERT INTO products (category, code, name, description, image, sort_order, is_active)
+       VALUES (?,?,?,?,?,?,?)`,
+      values,
+    );
+  }
+  revalidatePublic();
+  revalidatePath("/admin/products");
+  return { ok: true, message: id ? "Produk diperbarui." : "Produk ditambahkan." };
+}
+
+export async function deleteProductAction(id: number) {
+  await requireAdmin();
+  await execute("DELETE FROM products WHERE id = ?", [id]);
+  revalidatePublic();
+  revalidatePath("/admin/products");
+}
+
+export async function saveProjectAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = int(form, "id");
+  const values = [
+    str(form, "name"), str(form, "location"), int(form, "year", new Date().getFullYear()),
+    str(form, "scope"), str(form, "partner"), str(form, "image"), int(form, "sort_order"),
+    int(form, "is_active", 1),
+  ];
+  if (id) {
+    await execute(
+      `UPDATE projects SET name=?, location=?, year=?, scope=?, partner=?, image=?, sort_order=?, is_active=? WHERE id=?`,
+      [...values, id],
+    );
+  } else {
+    await execute(
+      `INSERT INTO projects (name, location, year, scope, partner, image, sort_order, is_active)
+       VALUES (?,?,?,?,?,?,?,?)`,
+      values,
+    );
+  }
+  revalidatePublic();
+  revalidatePath("/admin/projects");
+  return { ok: true, message: id ? "Proyek diperbarui." : "Proyek ditambahkan." };
+}
+
+export async function deleteProjectAction(id: number) {
+  await requireAdmin();
+  await execute("DELETE FROM projects WHERE id = ?", [id]);
+  revalidatePublic();
+  revalidatePath("/admin/projects");
+}
+
+export async function saveGalleryAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = int(form, "id");
+  const values = [
+    str(form, "title"), str(form, "caption"), str(form, "image"),
+    str(form, "category") || "Dokumentasi", int(form, "sort_order"), int(form, "is_active", 1),
+  ];
+  if (id) {
+    await execute(
+      `UPDATE gallery SET title=?, caption=?, image=?, category=?, sort_order=?, is_active=? WHERE id=?`,
+      [...values, id],
+    );
+  } else {
+    await execute(
+      `INSERT INTO gallery (title, caption, image, category, sort_order, is_active) VALUES (?,?,?,?,?,?)`,
+      values,
+    );
+  }
+  revalidatePublic();
+  revalidatePath("/admin/gallery");
+  return { ok: true, message: id ? "Foto diperbarui." : "Foto ditambahkan." };
+}
+
+export async function deleteGalleryAction(id: number) {
+  await requireAdmin();
+  await execute("DELETE FROM gallery WHERE id = ?", [id]);
+  revalidatePublic();
+  revalidatePath("/admin/gallery");
+}
+
+export async function markMessageReadAction(id: number) {
+  await requireAdmin();
+  await execute("UPDATE contact_messages SET is_read = 1 WHERE id = ?", [id]);
+  revalidatePath("/admin/inbox");
+}
+
+export async function deleteMessageAction(id: number) {
+  await requireAdmin();
+  await execute("DELETE FROM contact_messages WHERE id = ?", [id]);
+  revalidatePath("/admin/inbox");
+}
+
+export async function changePasswordAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    await changePassword(str(form, "current"), str(form, "next"));
+    return { ok: true, message: "Password berhasil diubah." };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "Gagal mengubah password." };
+  }
+}
+
+export async function submitContactAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const name = str(form, "name");
+  const message = str(form, "message");
+  if (!name || !message) return { ok: false, message: "Nama dan pesan wajib diisi." };
+  await execute(
+    `INSERT INTO contact_messages (name, company, phone, email, message) VALUES (?,?,?,?,?)`,
+    [name, str(form, "company"), str(form, "phone"), str(form, "email"), message],
+  );
+  revalidatePath("/admin/inbox");
+  return { ok: true, message: "Terima kasih! Pesan kamu sudah kami terima." };
+}

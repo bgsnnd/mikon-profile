@@ -1,0 +1,82 @@
+export type SettingMap = Record<string, string>;
+
+export interface Company {
+  id: number;
+  name: string;
+  tagline: string;
+  about: string;
+  address: string;
+  phone1: string;
+  phone2: string;
+  email: string;
+  business_field: string;
+  notary: string;
+  npwp: string;
+  nib: string;
+  logo: string;
+  hero_image: string;
+  vision: string;
+  mission: string[];
+  updated_at: string;
+}
+
+export interface Product {
+  id: number;
+  category: string;
+  code: string;
+  name: string;
+  description: string;
+  image: string;
+  sort_order: number;
+  is_active: number;
+}
+
+export interface Project {
+  id: number;
+  name: string;
+  location: string;
+  year: number;
+  scope: string;
+  partner: string;
+  image: string;
+  sort_order: number;
+  is_active: number;
+}
+
+export interface GalleryItem {
+  id: number;
+  title: string;
+  caption: string;
+  image: string;
+  category: string;
+  sort_order: number;
+  is_active: number;
+}
+
+export interface ContactMessage {
+  id: number;
+  name: string;
+  company: string;
+  phone: string;
+  email: string;
+  message: string;
+  is_read: number;
+  created_at: string;
+}
+
+export interface PublicData {
+  company: Company;
+  products: Product[];
+  projects: Project[];
+  gallery: GalleryItem[];
+  settings: SettingMap;
+}
+
+export type AdminSection =
+  | "dashboard"
+  | "company"
+  | "products"
+  | "projects"
+  | "gallery"
+  | "inbox"
+  | "account";
