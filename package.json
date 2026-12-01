@@ -35,5 +35,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "world-atlas": "^2.0.2"
+  },
+  "overrides": {
+    "flatted": "3.5.0"
   }
 }
