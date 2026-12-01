@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { getCategories } from "@/lib/categories";
 import { query } from "@/lib/db";
 import type { Category, Company, ContactMessage, GalleryItem, Product, Project, PublicCompany, PublicData, SettingMap, WorkArea } from "@/lib/types";
+import { getVisitStats, type VisitStats } from "@/lib/visits";
 import { getWorkAreas, workAreasFromNames } from "@/lib/work-areas";
 
 function toPublicCompany(company: Company): PublicCompany {
@@ -124,5 +125,6 @@ export async function getAdminData() {
     settings,
     messages: messageRows,
     admin: adminRows[0],
+    visits: await getVisitStats(),
   };
 }

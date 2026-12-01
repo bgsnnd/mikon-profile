@@ -43,6 +43,18 @@ export default async function AdminDashboard() {
       meta: `${data.messages.length} total pesan`,
       href: "/admin/inbox",
     },
+    {
+      label: "Kunjungan Hari Ini",
+      value: data.visits.today,
+      meta: "4 digit terakhir IP hash",
+      href: "/",
+    },
+    {
+      label: "Kunjungan Bulan Ini",
+      value: data.visits.month,
+      meta: `${data.visits.total} total sejak rilis`,
+      href: "/",
+    },
   ];
 
   return (
