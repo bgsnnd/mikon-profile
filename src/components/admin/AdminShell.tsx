@@ -16,6 +16,7 @@ import {
   Package,
   Settings,
   Tags,
+  Users,
   X,
 } from "lucide-react";
 
@@ -32,6 +33,7 @@ const icons = {
   workAreas: MapPinned,
   inbox: Inbox,
   account: Settings,
+  clients: Users,
 };
 
 export function AdminShell({
@@ -146,7 +148,7 @@ export function AdminShell({
       )}
 
       <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-5 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -166,7 +168,7 @@ export function AdminShell({
             <Link
               href="/"
               target="_blank"
-              className="hidden items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-navy sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition:hover:bg-slate-50 hover:text-navy sm:inline-flex"
             >
               <ExternalLink size={13} /> Website
             </Link>

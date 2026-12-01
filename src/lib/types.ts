@@ -1,12 +1,5 @@
 export type SettingMap = Record<string, string>;
 
-export interface HeroSlide {
-  image: string;
-  eyebrow: string;
-  title: string;
-  badge: string;
-}
-
 export interface Company {
   id: number;
   name: string;
@@ -26,9 +19,6 @@ export interface Company {
   mission: string[];
   updated_at: string;
 }
-
-/** Data perusahaan yang aman dikirim ke halaman publik. */
-export type PublicCompany = Omit<Company, "business_field" | "notary" | "npwp">;
 
 export interface Category {
   id: number;
@@ -87,15 +77,33 @@ export interface ContactMessage {
   phone: string;
   email: string;
   message: string;
-  is_read: number;
+  is_read: boolean;
   created_at: string;
 }
+
+export interface Client {
+  id: number;
+  name: string;
+  logo: string;
+  sort_order: number;
+  is_active: number;
+}
+
+export interface HeroSlide {
+  image: string;
+  eyebrow: string;
+  title: string;
+  badge: string;
+}
+
+export type PublicCompany = Omit<Company, "business_field" | "notary" | "npwp">;
 
 export interface PublicData {
   company: PublicCompany;
   products: Product[];
   projects: Project[];
   gallery: GalleryItem[];
+  clients: Client[];
   categories: Category[];
   workAreas: WorkArea[];
   settings: SettingMap;
@@ -108,6 +116,7 @@ export type AdminSection =
   | "categories"
   | "projects"
   | "gallery"
+  | "clients"
   | "workAreas"
   | "inbox"
   | "account";

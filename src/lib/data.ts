@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 
 import { getCategories } from "@/lib/categories";
 import { query } from "@/lib/db";
-import type { Category, Company, ContactMessage, GalleryItem, Product, Project, PublicCompany, PublicData, SettingMap, WorkArea } from "@/lib/types";
+import type { Category, Client, Company, ContactMessage, GalleryItem, Product, Project, PublicCompany, PublicData, SettingMap, WorkArea } from "@/lib/types";
 import { getVisitStats, type VisitStats } from "@/lib/visits";
 import { getWorkAreas, workAreasFromNames } from "@/lib/work-areas";
 
@@ -36,12 +36,13 @@ function categoriesFromItems(kind: Category["kind"], names: string[]): Category[
 }
 
 async function loadPublicData(): Promise<PublicData> {
-  const [companyRows, productRows, projectRows, galleryRows, settingRows] = await Promise.all([
+  const [companyRows, productRows, projectRows, galleryRows, settingRows, clientsRows] = await Promise.all([
     query<Company[]>("SELECT * FROM company ORDER BY id LIMIT 1"),
     query<Product[]>("SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id"),
     query<Project[]>("SELECT * FROM projects WHERE is_active = 1 ORDER BY sort_order, id"),
     query<GalleryItem[]>("SELECT * FROM gallery WHERE is_active = 1 ORDER BY sort_order, id"),
     query<{ setting_key: string; setting_value: string }[]>("SELECT setting_key, setting_value FROM settings"),
+    query<Client[]>("SELECT * FROM clients ORDER BY sort_order"),
   ]);
 
   const settings: SettingMap = {};
@@ -73,6 +74,7 @@ async function loadPublicData(): Promise<PublicData> {
     categories,
     workAreas,
     settings,
+    clients: clientsRows,
   };
 }
 
@@ -82,7 +84,7 @@ export const getPublicData = unstable_cache(loadPublicData, ["mikon-public-data"
 });
 
 export async function getAdminData() {
-  const [companyRows, productRows, projectRows, galleryRows, settingRows, messageRows, adminRows] =
+  const [companyRows, productRows, projectRows, galleryRows, settingRows, messageRows, adminRows, clientsRows] =
     await Promise.all([
       query<Company[]>("SELECT * FROM company ORDER BY id LIMIT 1"),
       query<Product[]>("SELECT * FROM products ORDER BY sort_order, id"),
@@ -93,6 +95,7 @@ export async function getAdminData() {
       query<{ id: number; name: string; email: string; created_at: string }[]>(
         "SELECT id, name, email, created_at FROM admin_users ORDER BY id LIMIT 1",
       ),
+      query<Client[]>("SELECT * FROM clients ORDER BY sort_order"),
     ]);
 
   const settings: SettingMap = {};
@@ -126,5 +129,6 @@ export async function getAdminData() {
     messages: messageRows,
     admin: adminRows[0],
     visits: await getVisitStats(),
+    clients: clientsRows,
   };
 }

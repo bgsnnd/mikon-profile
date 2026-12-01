@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { VisitorTracker } from "@/components/public/VisitorTracker";
 import { About } from "@/components/public/About";
 import { Contact } from "@/components/public/Contact";
 import { Footer } from "@/components/public/Footer";
@@ -17,6 +18,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <VisitorTracker />
       <Header company={company} />
       <main>
         <Hero company={company} settings={settings} />

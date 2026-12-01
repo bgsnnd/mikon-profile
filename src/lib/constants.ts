@@ -30,6 +30,7 @@ export const NAV_SECTIONS = [
   { key: "categories", label: "Kategori", href: "/admin/categories" },
   { key: "projects", label: "Proyek", href: "/admin/projects" },
   { key: "gallery", label: "Galeri", href: "/admin/gallery" },
+  { key: "clients", label: "Klien & Mitra", href: "/admin/clients" },
   { key: "workAreas", label: "Wilayah Kerja", href: "/admin/work-areas" },
   { key: "inbox", label: "Pesan Masuk", href: "/admin/inbox" },
   { key: "account", label: "Pengaturan Admin", href: "/admin/account" },
