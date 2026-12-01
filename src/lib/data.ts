@@ -1,7 +1,8 @@
 import { unstable_cache } from "next/cache";
 
+import { getCategories } from "@/lib/categories";
 import { query } from "@/lib/db";
-import type { Company, ContactMessage, GalleryItem, Product, Project, PublicCompany, PublicData, SettingMap, WorkArea } from "@/lib/types";
+import type { Category, Company, ContactMessage, GalleryItem, Product, Project, PublicCompany, PublicData, SettingMap, WorkArea } from "@/lib/types";
 import { getWorkAreas, workAreasFromNames } from "@/lib/work-areas";
 
 function toPublicCompany(company: Company): PublicCompany {
@@ -21,6 +22,16 @@ function toPublicCompany(company: Company): PublicCompany {
     mission: company.mission,
     updated_at: company.updated_at,
   };
+}
+
+function categoriesFromItems(kind: Category["kind"], names: string[]): Category[] {
+  return [...new Set(names.filter(Boolean))].map((name, index) => ({
+    id: -(index + 1),
+    kind,
+    name,
+    sort_order: index,
+    is_active: 1,
+  }));
 }
 
 async function loadPublicData(): Promise<PublicData> {
@@ -43,11 +54,22 @@ async function loadPublicData(): Promise<PublicData> {
     workAreas = workAreasFromNames((settings.working_area || "").split(","));
   }
 
+  let categories: Category[];
+  try {
+    categories = (await getCategories()).filter((item) => item.is_active);
+  } catch {
+    categories = [
+      ...categoriesFromItems("product", productRows.map((item) => item.category)),
+      ...categoriesFromItems("gallery", galleryRows.map((item) => item.category)),
+    ];
+  }
+
   return {
     company: toPublicCompany(companyRows[0]),
     products: productRows,
     projects: projectRows,
     gallery: galleryRows,
+    categories,
     workAreas,
     settings,
   };
@@ -82,11 +104,22 @@ export async function getAdminData() {
     workAreas = workAreasFromNames((settings.working_area || "").split(","));
   }
 
+  let categories: Category[];
+  try {
+    categories = await getCategories();
+  } catch {
+    categories = [
+      ...categoriesFromItems("product", productRows.map((item) => item.category)),
+      ...categoriesFromItems("gallery", galleryRows.map((item) => item.category)),
+    ];
+  }
+
   return {
     company: companyRows[0],
     products: productRows,
     projects: projectRows,
     gallery: galleryRows,
+    categories,
     workAreas,
     settings,
     messages: messageRows,

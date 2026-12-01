@@ -15,6 +15,7 @@ import {
   Menu,
   Package,
   Settings,
+  Tags,
   X,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ const icons = {
   dashboard: LayoutDashboard,
   company: Building2,
   products: Package,
+  categories: Tags,
   projects: BriefcaseBusiness,
   gallery: Images,
   workAreas: MapPinned,

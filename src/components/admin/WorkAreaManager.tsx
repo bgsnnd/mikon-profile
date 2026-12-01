@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useActionState } from "react";
 import { MapPin, Pencil, Plus, Save, X } from "lucide-react";
 
@@ -24,8 +24,6 @@ export function WorkAreaManager({ areas }: { areas: WorkArea[] }) {
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
-
-  useEffect(() => { setPage(1); }, [query, status, perPage]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -74,14 +72,14 @@ export function WorkAreaManager({ areas }: { areas: WorkArea[] }) {
           <input
             id="area-search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             placeholder="Nama kota..."
             className="field"
           />
         </div>
         <div className="w-full sm:w-44">
           <label className="field-label" htmlFor="area-status">Status</label>
-          <select id="area-status" value={status} onChange={(event) => setStatus(event.target.value)} className="field">
+          <select id="area-status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className="field">
             <option value="all">Semua status</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
@@ -196,7 +194,7 @@ export function WorkAreaManager({ areas }: { areas: WorkArea[] }) {
           total={filtered.length}
           perPage={perPage}
           onPage={setPage}
-          onPerPage={setPerPage}
+          onPerPage={(value) => { setPerPage(value); setPage(1); }}
         />
       </div>
     </div>

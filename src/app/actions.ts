@@ -5,7 +5,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { changePassword, login, logout, requireAdmin } from "@/lib/auth";
-import { execute, withTransaction } from "@/lib/db";
+import { ensureCategoryTable } from "@/lib/categories";
+import { execute, query, withTransaction } from "@/lib/db";
+import type { Category } from "@/lib/types";
 import { MAP_BOUNDS } from "@/lib/work-area-config";
 import { ensureWorkAreaTable } from "@/lib/work-areas";
 import { ipFromHeaders, rateLimit } from "@/lib/rate-limit";
@@ -26,6 +28,10 @@ function int(form: FormData, key: string, fallback = 0) {
 function num(form: FormData, key: string, fallback = 0) {
   const value = Number(str(form, key));
   return Number.isFinite(value) ? value : fallback;
+}
+
+function isDuplicate(error: unknown) {
+  return error instanceof Error && /duplicate|ER_DUP_ENTRY/i.test(error.message);
 }
 
 export type ActionState = { ok: boolean; message: string } | null;
@@ -80,6 +86,85 @@ export async function saveSettingsAction(_prev: ActionState, form: FormData): Pr
   });
   revalidatePublic();
   return { ok: true, message: "Pengaturan berhasil disimpan." };
+}
+
+export async function saveCategoryAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  await ensureCategoryTable();
+
+  const id = int(form, "id");
+  const kind = str(form, "kind");
+  const name = str(form, "name").slice(0, 100);
+  if (kind !== "product" && kind !== "gallery") {
+    return { ok: false, message: "Jenis kategori tidak valid." };
+  }
+  if (!name) return { ok: false, message: "Nama kategori wajib diisi." };
+
+  try {
+    await withTransaction(async (conn) => {
+      let previousName: string | null = null;
+      if (id) {
+        const [rows] = await conn.execute("SELECT kind, name FROM categories WHERE id = ? LIMIT 1", [id]);
+        const current = (rows as Array<{ kind: string; name: string }>)[0];
+        if (!current) throw new Error("Kategori tidak ditemukan.");
+        if (current.kind !== kind) throw new Error("Jenis kategori tidak bisa diubah.");
+        previousName = current.name;
+        await conn.execute(
+          "UPDATE categories SET kind=?, name=?, sort_order=?, is_active=? WHERE id=?",
+          [kind, name, int(form, "sort_order"), int(form, "is_active", 1), id],
+        );
+      } else {
+        await conn.execute(
+          "INSERT INTO categories (kind, name, sort_order, is_active) VALUES (?,?,?,?)",
+          [kind, name, int(form, "sort_order"), int(form, "is_active", 1)],
+        );
+      }
+
+      // Rename kategori ikut memperbarui produk/galeri yang memakainya.
+      if (previousName && previousName !== name) {
+        const table = kind === "product" ? "products" : "gallery";
+        await conn.execute(`UPDATE ${table} SET category = ? WHERE category = ?`, [name, previousName]);
+      }
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (isDuplicate(error)) {
+      return { ok: false, message: `Kategori "${name}" sudah ada untuk jenis ini.` };
+    }
+    if (message === "Kategori tidak ditemukan." || message === "Jenis kategori tidak bisa diubah.") {
+      return { ok: false, message };
+    }
+    return { ok: false, message: "Gagal menyimpan kategori." };
+  }
+
+  revalidatePublic();
+  revalidatePath("/admin/categories");
+  revalidatePath(kind === "product" ? "/admin/products" : "/admin/gallery");
+  return { ok: true, message: id ? "Kategori diperbarui." : "Kategori ditambahkan." };
+}
+
+export async function deleteCategoryAction(id: number): Promise<ActionState> {
+  await requireAdmin();
+  await ensureCategoryTable();
+
+  const categoryRows = await query<Category[]>("SELECT id, kind, name FROM categories WHERE id = ? LIMIT 1", [id]);
+  const category = categoryRows[0];
+  if (!category) return { ok: false, message: "Kategori tidak ditemukan." };
+
+  const table = category.kind === "product" ? "products" : "gallery";
+  const usage = await query<{ total: number }[]>(`SELECT COUNT(*) AS total FROM ${table} WHERE category = ?`, [category.name]);
+  if (Number(usage[0]?.total || 0) > 0) {
+    return {
+      ok: false,
+      message: `Kategori "${category.name}" masih dipakai. Pindahkan item ke kategori lain dulu.`,
+    };
+  }
+
+  await execute("DELETE FROM categories WHERE id = ?", [id]);
+  revalidatePublic();
+  revalidatePath("/admin/categories");
+  revalidatePath(category.kind === "product" ? "/admin/products" : "/admin/gallery");
+  return { ok: true, message: `Kategori "${category.name}" dihapus.` };
 }
 
 export async function saveProductAction(_prev: ActionState, form: FormData): Promise<ActionState> {

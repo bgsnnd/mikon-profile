@@ -23,6 +23,14 @@ export interface Company {
 /** Data perusahaan yang aman dikirim ke halaman publik. */
 export type PublicCompany = Omit<Company, "business_field" | "notary" | "npwp">;
 
+export interface Category {
+  id: number;
+  kind: "product" | "gallery";
+  name: string;
+  sort_order: number;
+  is_active: number;
+}
+
 export interface Product {
   id: number;
   category: string;
@@ -81,6 +89,7 @@ export interface PublicData {
   products: Product[];
   projects: Project[];
   gallery: GalleryItem[];
+  categories: Category[];
   workAreas: WorkArea[];
   settings: SettingMap;
 }
@@ -89,7 +98,9 @@ export type AdminSection =
   | "dashboard"
   | "company"
   | "products"
+  | "categories"
   | "projects"
   | "gallery"
+  | "workAreas"
   | "inbox"
   | "account";

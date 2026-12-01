@@ -73,6 +73,10 @@ Titik kota pada peta disimpan di tabel `work_areas` dan bisa dikelola di **`/adm
 
 Tabel `work_areas` dibuat otomatis beserta 12 kota awal saat halaman pertama kali diakses. Pastikan user database memiliki hak `CREATE TABLE`. Jika tidak, jalankan DDL di `src/lib/schema.sql` manual melalui phpMyAdmin.
 
+## Kategori
+
+Daftar kategori produk dan galeri disimpan di tabel `categories` dan dikelola di **`/admin/categories`**. Form produk/galeri memakai dropdown dari master ini, dan filter di halaman publik mengikuti urutan serta status aktifnya. Tabel dibuat otomatis beserta kategori awal saat pertama kali diakses. Kategori yang masih dipakai tidak bisa dihapus; mengganti nama kategori otomatis memperbarui item terkait.
+
 ## Catatan keamanan
 
 - `ADMIN_SESSION_SECRET` wajib diisi dengan nilai acak minimal 32 karakter; tidak ada fallback. Menggantinya akan menginvalidasi semua sesi aktif.

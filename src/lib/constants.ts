@@ -9,10 +9,25 @@ export const PRODUCT_CATEGORIES = [
   "Crusher Part",
 ];
 
+export const GALLERY_CATEGORIES = [
+  "Dokumentasi",
+  "Fabrikasi",
+  "Instalasi",
+  "Commissioning",
+  "Desain",
+  "Workshop",
+];
+
+export const DEFAULT_CATEGORIES: Array<{ kind: "product" | "gallery"; name: string }> = [
+  ...PRODUCT_CATEGORIES.map((name) => ({ kind: "product" as const, name })),
+  ...GALLERY_CATEGORIES.map((name) => ({ kind: "gallery" as const, name })),
+];
+
 export const NAV_SECTIONS = [
   { key: "dashboard", label: "Dashboard", href: "/admin" },
   { key: "company", label: "Profil Perusahaan", href: "/admin/company" },
   { key: "products", label: "Produk", href: "/admin/products" },
+  { key: "categories", label: "Kategori", href: "/admin/categories" },
   { key: "projects", label: "Proyek", href: "/admin/projects" },
   { key: "gallery", label: "Galeri", href: "/admin/gallery" },
   { key: "workAreas", label: "Wilayah Kerja", href: "/admin/work-areas" },

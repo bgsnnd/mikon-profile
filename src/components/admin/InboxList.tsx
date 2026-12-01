@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Mail, Search } from "lucide-react";
 
 import { deleteMessageAction, markMessageReadAction } from "@/app/actions";
@@ -9,6 +9,9 @@ import { AdminPagination } from "@/components/admin/AdminPagination";
 import { useToast } from "@/components/admin/AdminToast";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import type { ContactMessage } from "@/lib/types";
+
+// Waktu acuan untuk filter periode; dihitung sekali saat modul dimuat.
+const CLIENT_NOW = Date.now();
 
 export function InboxList({ messages }: { messages: ContactMessage[] }) {
   const router = useRouter();
@@ -19,12 +22,10 @@ export function InboxList({ messages }: { messages: ContactMessage[] }) {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
 
-  useEffect(() => { setPage(1); }, [query, status, period, perPage]);
-
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const days = period === "all" ? 0 : Number(period);
-    const cutoff = days ? Date.now() - days * 24 * 60 * 60 * 1000 : 0;
+    const cutoff = days ? CLIENT_NOW - days * 24 * 60 * 60 * 1000 : 0;
 
     return messages.filter((message) => {
       if (status === "unread" && message.is_read) return false;
@@ -83,7 +84,7 @@ export function InboxList({ messages }: { messages: ContactMessage[] }) {
             <input
               id="inbox-search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => { setQuery(event.target.value); setPage(1); }}
               placeholder="Nama, email, perusahaan, atau isi pesan..."
               className="field !pl-9"
             />
@@ -91,7 +92,7 @@ export function InboxList({ messages }: { messages: ContactMessage[] }) {
         </div>
         <div className="w-full sm:w-40">
           <label className="field-label" htmlFor="inbox-status">Status</label>
-          <select id="inbox-status" value={status} onChange={(event) => setStatus(event.target.value)} className="field">
+          <select id="inbox-status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className="field">
             <option value="all">Semua status</option>
             <option value="unread">Belum dibaca</option>
             <option value="read">Sudah dibaca</option>
@@ -99,7 +100,7 @@ export function InboxList({ messages }: { messages: ContactMessage[] }) {
         </div>
         <div className="w-full sm:w-40">
           <label className="field-label" htmlFor="inbox-period">Periode</label>
-          <select id="inbox-period" value={period} onChange={(event) => setPeriod(event.target.value)} className="field">
+          <select id="inbox-period" value={period} onChange={(event) => { setPeriod(event.target.value); setPage(1); }} className="field">
             <option value="all">Semua waktu</option>
             <option value="7">7 hari terakhir</option>
             <option value="30">30 hari terakhir</option>
@@ -155,7 +156,7 @@ export function InboxList({ messages }: { messages: ContactMessage[] }) {
         total={filtered.length}
         perPage={perPage}
         onPage={setPage}
-        onPerPage={setPerPage}
+        onPerPage={(value) => { setPerPage(value); setPage(1); }}
       />
     </div>
   );

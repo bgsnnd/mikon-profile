@@ -4,10 +4,25 @@ import Image from "next/image";
 import { useState } from "react";
 import { X } from "lucide-react";
 
-import type { GalleryItem } from "@/lib/types";
+import type { Category, GalleryItem } from "@/lib/types";
 
-export function Gallery({ items }: { items: GalleryItem[] }) {
+export function Gallery({
+  items,
+  categories = [],
+}: {
+  items: GalleryItem[];
+  categories?: Category[];
+}) {
   const [active, setActive] = useState<GalleryItem | null>(null);
+  const [tab, setTab] = useState("Semua");
+
+  const known = new Set(categories.map((item) => item.name));
+  const fromMaster = categories
+    .filter((item) => item.is_active && items.some((photo) => photo.category === item.name))
+    .map((item) => item.name);
+  const legacy = [...new Set(items.map((photo) => photo.category))].filter((name) => name && !known.has(name));
+  const tabs = ["Semua", ...new Set([...fromMaster, ...legacy])];
+  const shown = tab === "Semua" ? items : items.filter((photo) => photo.category === tab);
 
   return (
     <section id="galeri" className="section-pad border-b border-slate-200 bg-navy text-white">
@@ -26,8 +41,25 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           </p>
         </div>
 
-        <div className="mt-9 grid grid-cols-2 gap-px bg-slate-700 sm:grid-cols-3 lg:grid-cols-4">
-          {items.map((item, index) => (
+        <div className="mt-9 flex flex-wrap gap-x-5 gap-y-2 border-b border-white/15 pb-3">
+          {tabs.map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => setTab(name)}
+              className={`border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider transition-colors ${
+                tab === name ? "border-amber text-white" : "border-transparent text-slate-400 hover:text-white"
+              }`}
+            >
+              {name} <span className="font-mono text-[10px] text-slate-500">
+                {name === "Semua" ? items.length : items.filter((photo) => photo.category === name).length}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-8 grid grid-cols-2 gap-px bg-slate-700 sm:grid-cols-3 lg:grid-cols-4">
+          {shown.map((item, index) => (
             <button
               key={item.id}
               type="button"

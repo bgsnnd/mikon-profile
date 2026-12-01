@@ -4,6 +4,7 @@ import mysql, { type RowDataPacket } from "mysql2/promise";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { DEFAULT_CATEGORIES } from "../src/lib/constants";
 import { execute, getPool, query } from "../src/lib/db";
 
 loadEnv({ path: ".env.local" });
@@ -30,6 +31,13 @@ async function main() {
   const pool = getPool();
   for (const statement of schema.split(";").map((s) => s.trim()).filter(Boolean)) {
     await pool.execute(statement);
+  }
+  for (let index = 0; index < DEFAULT_CATEGORIES.length; index += 1) {
+    const { kind, name } = DEFAULT_CATEGORIES[index];
+    await execute(
+      "INSERT IGNORE INTO categories (kind, name, sort_order, is_active) VALUES (?,?,?,1)",
+      [kind, name, index],
+    );
   }
 
   const adminEmail = process.env.ADMIN_EMAIL || "admin@mikon.co.id";

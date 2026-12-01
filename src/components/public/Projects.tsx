@@ -23,7 +23,12 @@ export function Projects({ projects }: { projects: Project[] }) {
 
   const displayedYears = selectedYear === "ALL" ? years : [selectedYear];
 
-  let overallCounter = 0;
+  const counterByYear: Record<number, number> = {};
+  let running = 0;
+  for (const year of years) {
+    counterByYear[year] = running;
+    running += grouped[year].length;
+  }
 
   return (
     <section id="proyek" className="section-pad bg-white border-b border-slate-200">
@@ -85,15 +90,14 @@ export function Projects({ projects }: { projects: Project[] }) {
                 </div>
 
                 <div className="divide-y divide-slate-200">
-                  {yearProjects.map((project) => {
-                    overallCounter += 1;
+                  {yearProjects.map((project, index) => {
                     return (
                       <article
                         key={project.id}
                         className="group grid gap-3 py-5 md:grid-cols-[40px_minmax(0,1fr)_140px_140px] md:items-center md:gap-6"
                       >
                         <span className="font-mono text-xs font-semibold text-amber-dark">
-                          {String(overallCounter).padStart(2, "0")}
+                          {String(counterByYear[year] + index + 1).padStart(2, "0")}
                         </span>
 
                         <div className="min-w-0">

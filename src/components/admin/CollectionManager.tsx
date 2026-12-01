@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useActionState } from "react";
 import { Pencil, Plus, Save, X } from "lucide-react";
 
@@ -14,7 +14,7 @@ import { AdminPagination } from "@/components/admin/AdminPagination";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { FormStatus } from "@/components/admin/FormStatus";
 import { ImageUpload } from "@/components/admin/ImageUpload";
-import type { GalleryItem, Product, Project } from "@/lib/types";
+import type { Category, GalleryItem, Product, Project } from "@/lib/types";
 
 const initial: ActionState = null;
 
@@ -33,7 +33,15 @@ const labelFilter: Record<Kind, string> = {
   gallery: "Semua kategori",
 };
 
-export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }) {
+export function CollectionManager({
+  kind,
+  items,
+  categories = [],
+}: {
+  kind: Kind;
+  items: Item[];
+  categories?: Category[];
+}) {
   const [editing, setEditing] = useState<Item | null>(null);
   const [creating, setCreating] = useState(false);
   const [image, setImage] = useState("");
@@ -51,8 +59,13 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
     if (kind === "projects") {
       return [...new Set(items.map((item) => String((item as Project).year)))].sort((a, b) => Number(b) - Number(a));
     }
-    return [...new Set(items.map((item) => ("category" in item ? item.category : "")).filter(Boolean))].sort();
-  }, [items, kind]);
+    const masterKind = kind === "products" ? "product" : "gallery";
+    const names = [
+      ...categories.filter((item) => item.kind === masterKind).map((item) => item.name),
+      ...items.map((item) => ("category" in item ? item.category : "")),
+    ];
+    return [...new Set(names.filter(Boolean))].sort();
+  }, [items, kind, categories]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -79,8 +92,6 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
       return haystack.includes(needle);
     });
   }, [items, query, status, extra, kind]);
-
-  useEffect(() => { setPage(1); }, [query, status, extra, perPage]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const safePage = Math.min(page, totalPages);
@@ -124,14 +135,14 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
           <input
             id="admin-search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             placeholder="Nama, kode, lokasi, atau keterangan..."
             className="field"
           />
         </div>
         <div className="w-full sm:w-40">
           <label className="field-label" htmlFor="admin-status">Status</label>
-          <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)} className="field">
+          <select id="admin-status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} className="field">
             <option value="all">Semua status</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
@@ -139,7 +150,7 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
         </div>
         <div className="w-full sm:w-48">
           <label className="field-label" htmlFor="admin-extra">{kind === "projects" ? "Tahun" : "Kategori"}</label>
-          <select id="admin-extra" value={extra} onChange={(event) => setExtra(event.target.value)} className="field">
+          <select id="admin-extra" value={extra} onChange={(event) => { setExtra(event.target.value); setPage(1); }} className="field">
             <option value="all">{labelFilter[kind]}</option>
             {extraOptions.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
@@ -159,7 +170,12 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {kind === "products" && (
               <>
-                <Field label="Kategori" name="category" defaultValue={(editing as Product)?.category || ""} required />
+                <CategorySelect
+                  categoryKind="product"
+                  categories={categories}
+                  value={(editing as Product)?.category || ""}
+                  required
+                />
                 <Field label="Kode / Seri" name="code" defaultValue={(editing as Product)?.code || ""} />
                 <Field label="Nama Produk" name="name" defaultValue={editing?.name || ""} required />
                 <div className="sm:col-span-2">
@@ -182,7 +198,11 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
             {kind === "gallery" && (
               <>
                 <Field label="Judul Foto" name="title" defaultValue={editing?.title || ""} required />
-                <Field label="Kategori" name="category" defaultValue={(editing as GalleryItem)?.category || "Dokumentasi"} />
+                <CategorySelect
+                  categoryKind="gallery"
+                  categories={categories}
+                  value={(editing as GalleryItem)?.category || "Dokumentasi"}
+                />
                 <div className="sm:col-span-2">
                   <Field label="Caption" name="caption" defaultValue={(editing as GalleryItem)?.caption || ""} />
                 </div>
@@ -275,7 +295,7 @@ export function CollectionManager({ kind, items }: { kind: Kind; items: Item[] }
           total={filtered.length}
           perPage={perPage}
           onPage={setPage}
-          onPerPage={setPerPage}
+          onPerPage={(value) => { setPerPage(value); setPage(1); }}
         />
       </div>
     </div>
@@ -291,6 +311,32 @@ function Field({
     <div>
       <label className="field-label" htmlFor={name}>{label}</label>
       <input id={name} name={name} type={type} required={required} defaultValue={defaultValue} className="field" />
+    </div>
+  );
+}
+
+function CategorySelect({
+  categoryKind,
+  categories,
+  value,
+  required,
+}: {
+  categoryKind: Category["kind"];
+  categories: Category[];
+  value: string;
+  required?: boolean;
+}) {
+  const names = categories.filter((item) => item.kind === categoryKind).map((item) => item.name);
+  // Kategori lama yang belum ada di master tetap bisa diedit.
+  if (value && !names.includes(value)) names.unshift(value);
+
+  return (
+    <div>
+      <label className="field-label" htmlFor="category">Kategori</label>
+      <select id="category" name="category" defaultValue={value} required={required} className="field">
+        <option value="">Pilih kategori</option>
+        {names.map((name) => <option key={name} value={name}>{name}</option>)}
+      </select>
     </div>
   );
 }

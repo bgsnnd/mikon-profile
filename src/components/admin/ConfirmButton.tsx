@@ -5,13 +5,15 @@ import { Trash2, X } from "lucide-react";
 
 import { useToast } from "@/components/admin/AdminToast";
 
+type DeleteResult = void | null | { ok: boolean; message: string };
+
 export function ConfirmButton({
   action,
   label = "Hapus",
   successMessage,
   variant = "danger",
 }: {
-  action: () => Promise<void> | void;
+  action: () => Promise<DeleteResult> | DeleteResult;
   label?: string;
   successMessage?: string;
   variant?: "danger" | "secondary";
@@ -23,7 +25,11 @@ export function ConfirmButton({
   async function confirm() {
     setBusy(true);
     try {
-      await action();
+      const result = await action();
+      if (result && typeof result === "object" && result.ok === false) {
+        push("error", result.message);
+        return;
+      }
       push("success", successMessage || `${label} berhasil.`);
       setOpen(false);
     } catch (error) {

@@ -5,10 +5,10 @@ import { getAdminData } from "@/lib/data";
 
 export default async function ProductsAdminPage() {
   const user = await requireAdmin();
-  const { products } = await getAdminData();
+  const { products, categories } = await getAdminData();
   return (
     <AdminShell active="products" title="Produk" subtitle="Kelola katalog peralatan dan layanan" user={user}>
-      <CollectionManager kind="products" items={products} />
+      <CollectionManager kind="products" items={products} categories={categories} />
     </AdminShell>
   );
 }

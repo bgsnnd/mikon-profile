@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useActionState } from "react";
 import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
 
@@ -60,7 +61,7 @@ export function LoginForm() {
           </form>
 
           <div className="mt-8 border-t border-slate-200 pt-6">
-            <a href="/" className="text-xs font-semibold text-slate-500 hover:text-navy">← Kembali ke website</a>
+            <Link href="/" className="text-xs font-semibold text-slate-500 hover:text-navy">← Kembali ke website</Link>
           </div>
         </div>
       </div>

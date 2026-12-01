@@ -5,10 +5,10 @@ import { getAdminData } from "@/lib/data";
 
 export default async function GalleryAdminPage() {
   const user = await requireAdmin();
-  const { gallery } = await getAdminData();
+  const { gallery, categories } = await getAdminData();
   return (
     <AdminShell active="gallery" title="Galeri Dokumentasi" subtitle="Upload foto kegiatan, fabrikasi, dan instalasi" user={user}>
-      <CollectionManager kind="gallery" items={gallery} />
+      <CollectionManager kind="gallery" items={gallery} categories={categories} />
     </AdminShell>
   );
 }

@@ -3,11 +3,21 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import { PRODUCT_CATEGORIES } from "@/lib/constants";
-import type { Product } from "@/lib/types";
+import type { Category, Product } from "@/lib/types";
 
-export function Products({ products }: { products: Product[] }) {
-  const categories = ["Semua", ...PRODUCT_CATEGORIES.filter((cat) => products.some((p) => p.category === cat))];
+export function Products({
+  products,
+  categories = [],
+}: {
+  products: Product[];
+  categories?: Category[];
+}) {
+  const known = new Set(categories.map((item) => item.name));
+  const fromMaster = categories
+    .filter((item) => item.is_active && products.some((p) => p.category === item.name))
+    .map((item) => item.name);
+  const legacy = [...new Set(products.map((p) => p.category))].filter((name) => name && !known.has(name));
+  const tabs = ["Semua", ...new Set([...fromMaster, ...legacy])];
   const [active, setActive] = useState("Semua");
   const filtered = active === "Semua" ? products : products.filter((p) => p.category === active);
 
@@ -26,7 +36,7 @@ export function Products({ products }: { products: Product[] }) {
         </div>
 
         <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 border-b border-slate-300 pb-3">
-          {categories.map((category) => {
+          {tabs.map((category) => {
             const selected = active === category;
             const count = category === "Semua" ? products.length : products.filter((p) => p.category === category).length;
             return (
