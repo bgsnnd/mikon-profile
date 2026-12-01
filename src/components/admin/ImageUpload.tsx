@@ -6,7 +6,17 @@ import { ImagePlus, Loader2, X } from "lucide-react";
 
 import { useToast } from "@/components/admin/AdminToast";
 
-export function ImageUpload({ name, value, onChange }: { name: string; value: string; onChange: (url: string) => void }) {
+export function ImageUpload({
+  name,
+  value,
+  onChange,
+  label = "Gambar",
+}: {
+  name: string;
+  value: string;
+  onChange: (url: string) => void;
+  label?: string;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +44,7 @@ export function ImageUpload({ name, value, onChange }: { name: string; value: st
 
   return (
     <div>
-      <label className="field-label">Gambar</label>
+      <label className="field-label">{label}</label>
       <input type="hidden" name={name} value={value} />
       {value ? (
         <div className="group relative aspect-video w-full max-w-sm overflow-hidden border border-slate-200 bg-slate-100">

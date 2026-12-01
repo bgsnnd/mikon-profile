@@ -7,7 +7,8 @@ import { redirect } from "next/navigation";
 import { changePassword, login, logout, requireAdmin } from "@/lib/auth";
 import { ensureCategoryTable } from "@/lib/categories";
 import { execute, query, withTransaction } from "@/lib/db";
-import type { Category } from "@/lib/types";
+import { isValidImageUrl, parseHeroInterval } from "@/lib/hero-slides";
+import type { Category, HeroSlide } from "@/lib/types";
 import { MAP_BOUNDS } from "@/lib/work-area-config";
 import { ensureWorkAreaTable } from "@/lib/work-areas";
 import { ipFromHeaders, rateLimit } from "@/lib/rate-limit";
@@ -86,6 +87,59 @@ export async function saveSettingsAction(_prev: ActionState, form: FormData): Pr
   });
   revalidatePublic();
   return { ok: true, message: "Pengaturan berhasil disimpan." };
+}
+
+export async function saveHeroSlidesAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const raw = str(form, "slides_json");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, message: "Data slideshow tidak valid." };
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    return { ok: false, message: "Minimal harus ada 1 slide hero." };
+  }
+  if (parsed.length > 20) {
+    return { ok: false, message: "Maksimal 20 slide hero." };
+  }
+
+  const slides: HeroSlide[] = [];
+  for (let i = 0; i < parsed.length; i += 1) {
+    const item = parsed[i] as Record<string, unknown> | null;
+    if (!item || typeof item !== "object") {
+      return { ok: false, message: `Format slide #${i + 1} tidak valid.` };
+    }
+    const image = String(item.image ?? "").trim().slice(0, 500);
+    if (!image || !isValidImageUrl(image)) {
+      return { ok: false, message: `Gambar slide #${i + 1} wajib diisi dengan URL gambar yang valid.` };
+    }
+    slides.push({
+      image,
+      eyebrow: String(item.eyebrow ?? "").trim().slice(0, 80),
+      title: String(item.title ?? "").trim().slice(0, 160),
+      badge: String(item.badge ?? "").trim().slice(0, 24),
+    });
+  }
+
+  const interval = String(parseHeroInterval(str(form, "hero_slide_interval")));
+  await withTransaction(async (conn) => {
+    for (const [key, value] of [
+      ["hero_slides", JSON.stringify(slides)],
+      ["hero_slide_interval", interval],
+    ]) {
+      await conn.execute(
+        `INSERT INTO settings (setting_key, setting_value) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+        [key, value],
+      );
+    }
+  });
+
+  revalidatePublic();
+  revalidatePath("/admin/company");
+  return { ok: true, message: "Slideshow hero berhasil disimpan." };
 }
 
 export async function saveCategoryAction(_prev: ActionState, form: FormData): Promise<ActionState> {

@@ -73,8 +73,8 @@ export function CompanyForm({ company, settings }: { company: Company; settings:
             <textarea id="mission" name="mission" rows={6} defaultValue={(Array.isArray(company.mission) ? company.mission : []).join("\n")} className="field resize-y" />
           </div>
           <div className="sm:col-span-2 grid gap-5 sm:grid-cols-2">
-            <ImageUpload name="logo" value={logo} onChange={setLogo} />
-            <ImageUpload name="hero_image" value={hero} onChange={setHero} />
+            <ImageUpload name="logo" label="Logo Perusahaan" value={logo} onChange={setLogo} />
+            <ImageUpload name="hero_image" label="Foto Hero Default (Cadangan)" value={hero} onChange={setHero} />
           </div>
         </div>
       </form>

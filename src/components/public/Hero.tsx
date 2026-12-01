@@ -1,6 +1,7 @@
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
+import { HeroSlider } from "@/components/public/HeroSlider";
+import { parseHeroInterval, parseHeroSlides } from "@/lib/hero-slides";
 import type { PublicCompany, SettingMap } from "@/lib/types";
 
 export function Hero({ company, settings }: { company: PublicCompany; settings: SettingMap }) {
@@ -10,6 +11,9 @@ export function Hero({ company, settings }: { company: PublicCompany; settings: 
     { label: "Tahun Operasional", value: settings.stats_years || "3+" },
     { label: "Tenaga Teknis", value: settings.stats_team || "40+" },
   ];
+
+  const slides = parseHeroSlides(settings.hero_slides, company.hero_image);
+  const intervalSec = parseHeroInterval(settings.hero_slide_interval);
 
   return (
     <section id="beranda" className="bg-navy pt-[var(--header-h)] text-white">
@@ -55,31 +59,7 @@ export function Hero({ company, settings }: { company: PublicCompany; settings: 
           </div>
         </div>
 
-        <div className="relative min-h-[280px] overflow-hidden border-t border-white/15 md:col-span-6 md:min-h-0 md:border-l md:border-t-0 lg:col-span-6">
-          <Image
-            src={company.hero_image || "/uploads/hero-plant.jpg"}
-            alt="Instalasi batching plant dan silo semen CV. Srity Mitra Konstruksi"
-            fill
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, 50vw"
-            unoptimized
-            priority
-          />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-5 py-4">
-            <div className="border-l-2 border-amber pl-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-amber">
-                Dokumentasi Lapangan
-              </p>
-              <p className="mt-0.5 font-heading text-base font-bold uppercase tracking-tight text-white">
-                Batching Plant &amp; Silo 60 Ton — Ponorogo
-              </p>
-            </div>
-            <span className="bg-navy/90 px-2.5 py-1 font-mono text-[10px] tabular-nums text-amber">
-              2026
-            </span>
-          </div>
-        </div>
+        <HeroSlider slides={slides} intervalSec={intervalSec} />
       </div>
 
       <div className="border-t border-white/15 bg-[#142b55]">

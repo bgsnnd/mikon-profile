@@ -1,5 +1,12 @@
 export type SettingMap = Record<string, string>;
 
+export interface HeroSlide {
+  image: string;
+  eyebrow: string;
+  title: string;
+  badge: string;
+}
+
 export interface Company {
   id: number;
   name: string;
