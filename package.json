@@ -14,7 +14,7 @@
     "dotenv": "^18.0.10",
     "framer-motion": "^12.41.0",
     "lucide-react": "^1.21.0",
-    "mysql2": "^3.25.0",
+    "mysql2": "^3.26.0",
     "next": "^16.4.6",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
@@ -37,6 +37,7 @@
     "world-atlas": "^2.0.2"
   },
   "overrides": {
-    "flatted": "3.5.0"
+    "flatted": "3.5.0",
+    "cross-spawn": "7.1.0"
   }
 }
