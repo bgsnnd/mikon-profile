@@ -66,7 +66,7 @@ export function ImageUpload({
         >
           {uploading ? <Loader2 size={24} className="animate-spin" /> : <ImagePlus size={24} />}
           <span className="text-xs font-semibold">{uploading ? "Mengunggah..." : "Klik untuk upload gambar"}</span>
-          <span className="text-[11px] text-slate-400">JPG, PNG, WEBP · maks. 5 MB</span>
+          <span className="text-[11px] text-slate-400">JPG, PNG, WEBP · maks. 10 MB · auto-compress WebP</span>
         </button>
       )}
       {value && (

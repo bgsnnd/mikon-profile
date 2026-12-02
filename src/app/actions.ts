@@ -322,16 +322,27 @@ export async function saveVideoAction(_prev: ActionState, form: FormData): Promi
 
   const id = int(form, "id");
   const title = str(form, "title").slice(0, 255);
+  const source = str(form, "source") === "file" ? "file" : "youtube";
   const videoUrl = str(form, "video_url").slice(0, 500);
+
   if (!title) return { ok: false, message: "Judul video wajib diisi." };
-  if (!videoUrl) return { ok: false, message: "URL video YouTube wajib diisi." };
-  if (!youtubeId(videoUrl)) {
-    return { ok: false, message: "URL YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=xxxxxxxxxxx" };
+  if (!videoUrl) return { ok: false, message: source === "file" ? "File video wajib diunggah." : "URL video YouTube wajib diisi." };
+
+  if (source === "youtube") {
+    if (!youtubeId(videoUrl)) {
+      return { ok: false, message: "URL YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=xxxxxxxxxxx" };
+    }
+  } else {
+    // Hanya izinkan path upload lokal untuk mencegah referensi file liar.
+    if (!/^\/uploads\/videos\/[A-Za-z0-9._/-]+\.(mp4|webm|mov|m4v)$/i.test(videoUrl)) {
+      return { ok: false, message: "File video tidak valid. Unggah video melalui form." };
+    }
   }
 
   const values = [
     title,
     str(form, "description").slice(0, 500),
+    source,
     videoUrl,
     str(form, "thumbnail").slice(0, 500),
     int(form, "sort_order"),
@@ -340,12 +351,12 @@ export async function saveVideoAction(_prev: ActionState, form: FormData): Promi
 
   if (id) {
     await execute(
-      `UPDATE videos SET title=?, description=?, video_url=?, thumbnail=?, sort_order=?, is_active=? WHERE id=?`,
+      `UPDATE videos SET title=?, description=?, source=?, video_url=?, thumbnail=?, sort_order=?, is_active=? WHERE id=?`,
       [...values, id],
     );
   } else {
     await execute(
-      `INSERT INTO videos (title, description, video_url, thumbnail, sort_order, is_active) VALUES (?,?,?,?,?,?)`,
+      `INSERT INTO videos (title, description, source, video_url, thumbnail, sort_order, is_active) VALUES (?,?,?,?,?,?,?)`,
       values,
     );
   }

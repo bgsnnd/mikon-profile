@@ -96,10 +96,13 @@ export interface HeroSlide {
   badge: string;
 }
 
+export type VideoSource = "youtube" | "file";
+
 export interface Video {
   id: number;
   title: string;
   description: string;
+  source: VideoSource;
   video_url: string;
   thumbnail: string;
   sort_order: number;

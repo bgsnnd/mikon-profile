@@ -4,4 +4,5 @@ node_modules
 !.env.example
 *.tsbuildinfo
 *.log
+public/uploads/videos/
 .DS_Store

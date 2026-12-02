@@ -7,12 +7,17 @@ import { ExternalLink, Play, X } from "lucide-react";
 import type { Video } from "@/lib/types";
 import { youtubeEmbed, youtubeId, youtubeThumbnail, youtubeWatch } from "@/lib/youtube";
 
+function isFileVideo(item: Video): boolean {
+  return item.source === "file" || item.video_url.startsWith("/uploads/");
+}
+
 export function Videos({ items }: { items: Video[] }) {
   const [active, setActive] = useState<Video | null>(null);
 
   if (items.length === 0) return null;
 
-  const activeId = active ? youtubeId(active.video_url) : null;
+  const activeFile = active ? isFileVideo(active) : false;
+  const activeYtId = active && !activeFile ? youtubeId(active.video_url) : null;
 
   return (
     <section id="video" className="section-pad border-b border-slate-200 bg-[#f4f5f7]">
@@ -34,7 +39,8 @@ export function Videos({ items }: { items: Video[] }) {
 
         <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => {
-            const id = youtubeId(item.video_url);
+            const file = isFileVideo(item);
+            const id = !file ? youtubeId(item.video_url) : null;
             const thumb = item.thumbnail || (id ? youtubeThumbnail(id) : "");
             return (
               <button
@@ -53,8 +59,12 @@ export function Videos({ items }: { items: Video[] }) {
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       unoptimized
                     />
-                  ) : null}
-                  <span className="absolute inset-0 grid place-items-center bg-black/30 transition group-hover:bg-black/40">
+                  ) : (
+                    <div className="absolute inset-0 grid place-items-center bg-slate-800 text-slate-500">
+                      <Play size={28} />
+                    </div>
+                  )}
+                  <span className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/40">
                     <span className="grid h-12 w-12 place-items-center rounded-full bg-amber text-ink shadow-lg transition group-hover:scale-110">
                       <Play size={20} fill="currentColor" />
                     </span>
@@ -62,6 +72,11 @@ export function Videos({ items }: { items: Video[] }) {
                   <span className="absolute bottom-0 left-0 bg-navy px-2 py-0.5 font-mono text-[9px] tabular-nums text-amber">
                     {String(index + 1).padStart(2, "0")}
                   </span>
+                  {file && (
+                    <span className="absolute right-2 top-2 bg-black/60 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white">
+                      MP4
+                    </span>
+                  )}
                 </div>
                 <div className="px-4 py-4">
                   <p className="line-clamp-2 font-heading text-sm font-bold uppercase leading-snug tracking-tight text-navy">
@@ -96,9 +111,18 @@ export function Videos({ items }: { items: Video[] }) {
           </button>
           <div className="w-full max-w-4xl" onClick={(event) => event.stopPropagation()}>
             <div className="relative aspect-video w-full border border-slate-700 bg-black">
-              {activeId ? (
+              {activeFile ? (
+                <video
+                  src={active.video_url}
+                  poster={active.thumbnail || undefined}
+                  className="absolute inset-0 h-full w-full"
+                  controls
+                  autoPlay
+                  playsInline
+                />
+              ) : activeYtId ? (
                 <iframe
-                  src={youtubeEmbed(activeId)}
+                  src={youtubeEmbed(activeYtId)}
                   title={active.title}
                   className="absolute inset-0 h-full w-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -107,7 +131,7 @@ export function Videos({ items }: { items: Video[] }) {
                 />
               ) : (
                 <div className="grid h-full place-items-center px-6 text-center text-sm text-slate-300">
-                  Tautan video tidak valid. Buka langsung di YouTube.
+                  Tautan video tidak valid.
                 </div>
               )}
             </div>
@@ -120,9 +144,9 @@ export function Videos({ items }: { items: Video[] }) {
                   <p className="mt-1 text-xs text-slate-400">{active.description}</p>
                 )}
               </div>
-              {activeId && (
+              {!activeFile && activeYtId && (
                 <a
-                  href={youtubeWatch(activeId)}
+                  href={youtubeWatch(activeYtId)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex shrink-0 items-center justify-center gap-1.5 border border-white/30 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-white/10"
