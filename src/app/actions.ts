@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -17,6 +17,9 @@ import { ipFromHeaders, rateLimit } from "@/lib/rate-limit";
 
 function revalidatePublic() {
   revalidatePath("/");
+  // unstable_cache menyimpan hasil getPublicData per tag; revalidatePath saja
+  // tidak selalu menghapusnya, jadi tag harus ikut dibersihkan.
+  revalidateTag("mikon-profile", { expire: 0 });
 }
 
 function str(form: FormData, key: string) {

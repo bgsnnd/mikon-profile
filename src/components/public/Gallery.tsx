@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { X } from "lucide-react";
+import { ChevronDown, ChevronUp, X } from "lucide-react";
 
 import type { Category, GalleryItem } from "@/lib/types";
+
+const INITIAL_LIMIT = 8;
 
 export function Gallery({
   items,
@@ -15,6 +17,7 @@ export function Gallery({
 }) {
   const [active, setActive] = useState<GalleryItem | null>(null);
   const [tab, setTab] = useState("Semua");
+  const [expanded, setExpanded] = useState(false);
 
   const known = new Set(categories.map((item) => item.name));
   const fromMaster = categories
@@ -23,6 +26,8 @@ export function Gallery({
   const legacy = [...new Set(items.map((photo) => photo.category))].filter((name) => name && !known.has(name));
   const tabs = ["Semua", ...new Set([...fromMaster, ...legacy])];
   const shown = tab === "Semua" ? items : items.filter((photo) => photo.category === tab);
+  const visible = expanded ? shown : shown.slice(0, INITIAL_LIMIT);
+  const hasMore = shown.length > INITIAL_LIMIT;
 
   return (
     <section id="galeri" className="section-pad border-b border-slate-200 bg-navy text-white">
@@ -46,7 +51,7 @@ export function Gallery({
             <button
               key={name}
               type="button"
-              onClick={() => setTab(name)}
+              onClick={() => { setTab(name); setExpanded(false); }}
               className={`border-b-2 pb-1 text-[11px] font-bold uppercase tracking-wider transition-colors ${
                 tab === name ? "border-amber text-white" : "border-transparent text-slate-400 hover:text-white"
               }`}
@@ -59,7 +64,7 @@ export function Gallery({
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-px bg-slate-700 sm:grid-cols-3 lg:grid-cols-4">
-          {shown.map((item, index) => (
+          {visible.map((item, index) => (
             <button
               key={item.id}
               type="button"
@@ -88,6 +93,25 @@ export function Gallery({
             </button>
           ))}
         </div>
+
+        {hasMore && (
+          <div className="mt-7 flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setExpanded((value) => !value)}
+              className="inline-flex items-center gap-2 border-2 border-white/40 px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition hover:border-amber hover:bg-amber hover:text-ink"
+            >
+              {expanded ? (
+                <>Tampilkan Lebih Sedikit <ChevronUp size={15} /></>
+              ) : (
+                <>Lihat Semua Dokumentasi ({shown.length}) <ChevronDown size={15} /></>
+              )}
+            </button>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+              Menampilkan {visible.length} dari {shown.length} foto
+            </p>
+          </div>
+        )}
       </div>
 
       {active && (
