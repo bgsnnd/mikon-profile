@@ -96,6 +96,16 @@ export interface HeroSlide {
   badge: string;
 }
 
+export interface Video {
+  id: number;
+  title: string;
+  description: string;
+  video_url: string;
+  thumbnail: string;
+  sort_order: number;
+  is_active: number;
+}
+
 export type PublicCompany = Omit<Company, "business_field" | "notary" | "npwp">;
 
 export interface PublicData {
@@ -104,6 +114,7 @@ export interface PublicData {
   projects: Project[];
   gallery: GalleryItem[];
   clients: Client[];
+  videos: Video[];
   categories: Category[];
   workAreas: WorkArea[];
   settings: SettingMap;
@@ -117,6 +128,7 @@ export type AdminSection =
   | "projects"
   | "gallery"
   | "clients"
+  | "videos"
   | "workAreas"
   | "inbox"
   | "account";

@@ -6,11 +6,13 @@ import { redirect } from "next/navigation";
 
 import { changePassword, login, logout, requireAdmin } from "@/lib/auth";
 import { ensureCategoryTable } from "@/lib/categories";
+import { ensureClientTable } from "@/lib/clients";
 import { execute, query, withTransaction } from "@/lib/db";
 import { isValidImageUrl, parseHeroInterval } from "@/lib/hero-slides";
 import type { Category, HeroSlide } from "@/lib/types";
 import { MAP_BOUNDS } from "@/lib/work-area-config";
 import { ensureWorkAreaTable } from "@/lib/work-areas";
+import { ensureVideoTable, youtubeId } from "@/lib/videos";
 import { ipFromHeaders, rateLimit } from "@/lib/rate-limit";
 
 function revalidatePublic() {
@@ -312,6 +314,88 @@ export async function deleteGalleryAction(id: number) {
   await execute("DELETE FROM gallery WHERE id = ?", [id]);
   revalidatePublic();
   revalidatePath("/admin/gallery");
+}
+
+export async function saveVideoAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  await ensureVideoTable();
+
+  const id = int(form, "id");
+  const title = str(form, "title").slice(0, 255);
+  const videoUrl = str(form, "video_url").slice(0, 500);
+  if (!title) return { ok: false, message: "Judul video wajib diisi." };
+  if (!videoUrl) return { ok: false, message: "URL video YouTube wajib diisi." };
+  if (!youtubeId(videoUrl)) {
+    return { ok: false, message: "URL YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=xxxxxxxxxxx" };
+  }
+
+  const values = [
+    title,
+    str(form, "description").slice(0, 500),
+    videoUrl,
+    str(form, "thumbnail").slice(0, 500),
+    int(form, "sort_order"),
+    int(form, "is_active", 1),
+  ];
+
+  if (id) {
+    await execute(
+      `UPDATE videos SET title=?, description=?, video_url=?, thumbnail=?, sort_order=?, is_active=? WHERE id=?`,
+      [...values, id],
+    );
+  } else {
+    await execute(
+      `INSERT INTO videos (title, description, video_url, thumbnail, sort_order, is_active) VALUES (?,?,?,?,?,?)`,
+      values,
+    );
+  }
+
+  revalidatePublic();
+  revalidatePath("/admin/videos");
+  return { ok: true, message: id ? "Video diperbarui." : "Video ditambahkan." };
+}
+
+export async function deleteVideoAction(id: number) {
+  await requireAdmin();
+  await ensureVideoTable();
+  await execute("DELETE FROM videos WHERE id = ?", [id]);
+  revalidatePublic();
+  revalidatePath("/admin/videos");
+}
+
+export async function saveClientAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  await ensureClientTable();
+
+  const id = int(form, "id");
+  const name = str(form, "name").slice(0, 255);
+  const logo = str(form, "logo").slice(0, 500);
+  if (!name) return { ok: false, message: "Nama klien wajib diisi." };
+
+  const values = [name, logo, int(form, "sort_order"), int(form, "is_active", 1)];
+  if (id) {
+    await execute(
+      `UPDATE clients SET name=?, logo=?, sort_order=?, is_active=? WHERE id=?`,
+      [...values, id],
+    );
+  } else {
+    await execute(
+      `INSERT INTO clients (name, logo, sort_order, is_active) VALUES (?,?,?,?)`,
+      values,
+    );
+  }
+
+  revalidatePublic();
+  revalidatePath("/admin/clients");
+  return { ok: true, message: id ? "Klien diperbarui." : "Klien ditambahkan." };
+}
+
+export async function deleteClientAction(id: number) {
+  await requireAdmin();
+  await ensureClientTable();
+  await execute("DELETE FROM clients WHERE id = ?", [id]);
+  revalidatePublic();
+  revalidatePath("/admin/clients");
 }
 
 export async function saveWorkAreaAction(_prev: ActionState, form: FormData): Promise<ActionState> {

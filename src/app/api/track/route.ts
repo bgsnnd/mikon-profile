@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
-import { ensureVisitTable, getVisitStats } from "@/lib/visits";
+import { ensureVisitTable } from "@/lib/visits";
 import { execute } from "@/lib/db";
 
 export async function POST(request: Request) {

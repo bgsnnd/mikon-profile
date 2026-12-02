@@ -17,6 +17,7 @@ import {
   Settings,
   Tags,
   Users,
+  Video,
   X,
 } from "lucide-react";
 
@@ -34,6 +35,7 @@ const icons = {
   inbox: Inbox,
   account: Settings,
   clients: Users,
+  videos: Video,
 };
 
 export function AdminShell({

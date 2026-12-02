@@ -17,7 +17,7 @@ export function Contact({ company }: { company: PublicCompany }) {
       <div className="container-site">
         <div className="grid gap-12 md:grid-cols-12 md:gap-16">
           <div className="md:col-span-5">
-            <span className="eyebrow"><span className="h-px w-8 bg-amber" />05 — Kontak &amp; Penawaran</span>
+            <span className="eyebrow"><span className="h-px w-8 bg-amber" />06 — Kontak &amp; Penawaran</span>
             <h2 className="heading-section mt-4 uppercase">Diskusikan Proyek Anda.</h2>
             <p className="mt-5 max-w-md text-sm leading-7 text-slate-600">
               Sampaikan kebutuhan kapasitas plant, lingkup fabrikasi, dan lokasi proyek. Tim kami

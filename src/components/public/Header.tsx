@@ -15,9 +15,13 @@ const links = [
   { href: "#kontak", label: "Kontak" },
 ];
 
-export function Header({ company }: { company: PublicCompany }) {
+export function Header({ company, hasVideos = false }: { company: PublicCompany; hasVideos?: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const navLinks = hasVideos
+    ? [...links.slice(0, 4), { href: "#video", label: "Video" }, ...links.slice(4)]
+    : links;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -54,7 +58,7 @@ export function Header({ company }: { company: PublicCompany }) {
         </Link>
 
         <nav className="hidden items-center gap-7 lg:flex">
-          {links.map((link) => (
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -93,7 +97,7 @@ export function Header({ company }: { company: PublicCompany }) {
 
       {open && (
         <nav className="border-t border-slate-200 bg-white px-6 pb-5 pt-2 lg:hidden">
-          {links.map((link) => (
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
