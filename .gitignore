@@ -3,4 +3,5 @@ node_modules
 .env*
 !.env.example
 *.tsbuildinfo
+*.log
 .DS_Store
